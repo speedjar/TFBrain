@@ -1,0 +1,3 @@
+# Private business data (clients, leads, invoices). Never commit.
+data/
+*.bak

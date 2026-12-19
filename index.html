@@ -1,0 +1,871 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treeficus Brain</title>
+<style>
+:root{--bg:#f4f7f4;--card:#fff;--ink:#1d2b22;--mute:#6b7a70;--line:#e2e8e3;--pri:#2e7d4f;--pri2:#1f5c39;--soft:#e6f3ea;--warn:#e08a1e;--bad:#d64545;--blue:#2f6fb3;--shadow:0 1px 3px rgba(0,0,0,.08)}
+body.dark{--bg:#121815;--card:#1b2420;--ink:#e6efe8;--mute:#93a399;--line:#2b3731;--soft:#223229;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:220px;background:var(--pri2);color:#fff;padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+aside h1{font-size:18px;margin:4px 8px 2px}aside small{display:block;margin:0 8px 14px;opacity:.7}
+aside a{display:flex;gap:8px;align-items:center;color:#d9eadf;text-decoration:none;padding:8px 10px;border-radius:8px;margin-bottom:2px}
+aside a:hover{background:rgba(255,255,255,.1)}aside a.on{background:#fff;color:var(--pri2);font-weight:600}
+aside .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+main{flex:1;min-width:0;padding:0 22px 40px}
+.top{display:flex;gap:10px;align-items:center;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+.top h2{margin:0;font-size:20px;flex:1}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.top input{width:240px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--pri)}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}button.p:hover{background:var(--pri2)}
+button.d{color:var(--bad)}button.s{padding:3px 8px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kpi .v{font-size:24px;font-weight:700}.kpi .l{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+tr.row{cursor:pointer}tr.row:hover{background:var(--soft)}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--soft);color:var(--pri2);white-space:nowrap}
+.b-red{background:#fde6e6;color:#a32828}.b-amb{background:#fff0d9;color:#9a5b00}.b-blu{background:#e1eefb;color:#1f4f85}.b-gry{background:#eceeed;color:#555}
+body.dark .b-red{background:#4a2323;color:#ffb3b3}body.dark .b-amb{background:#4a3818;color:#ffd48a}body.dark .b-blu{background:#1f3550;color:#a9cdf2}body.dark .b-gry{background:#333;color:#ccc}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}.bar input,.bar select{width:auto;min-width:150px}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--soft);border-radius:12px;padding:8px;min-height:300px}
+.col h4{margin:4px 6px 8px;display:flex;justify-content:space-between;font-size:13px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;cursor:grab}
+.k b{display:block}.k small{color:var(--mute)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 10px;overflow:auto;z-index:50}
+.modal{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:640px}
+.modal h3{margin:0 0 12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+.form label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.acts .sp{flex:1}
+.log{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0;font-size:13px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--mute)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:92px;padding:4px;font-size:12px}
+.day.t{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.day.o{opacity:.45}
+.day .n{font-weight:600;cursor:pointer}
+.ev{border-radius:4px;padding:1px 4px;margin-top:2px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff}
+.ev.tdone{background:#8aa293;text-decoration:line-through;opacity:.85}.ev.tlate{background:var(--bad);font-weight:600}
+.e-session{background:var(--blue)}.e-task{background:var(--warn)}.e-follow{background:var(--pri)}.e-inv{background:var(--bad)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:99}
+.mute{color:var(--mute)}.done{text-decoration:line-through;color:var(--mute)}
+.chart{display:flex;gap:14px;align-items:flex-end;height:140px}.chart .c{flex:1;text-align:center;font-size:11px}
+.chart .bars{display:flex;gap:3px;align-items:flex-end;height:110px;justify-content:center}.chart .bars i{width:16px;display:block;border-radius:3px 3px 0 0}
+.pb{background:var(--soft);border-radius:8px;height:10px;overflow:hidden}.pb i{display:block;height:100%;background:var(--pri)}
+/* roadmap */
+.seg-t{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg-t button{border:0;border-radius:0}.seg-t button.on{background:var(--pri);color:#fff}
+.gcards{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.gcard{min-width:200px;flex:1;display:flex;gap:12px;align-items:center;border-left:5px solid var(--c);cursor:pointer}
+.gcard:hover{transform:translateY(-2px)}
+.ring{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0);flex-shrink:0}
+.ring span{background:var(--card);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.rm-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:68vh}
+table.rm{border-collapse:separate;border-spacing:0}
+.rm th,.rm td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.rm .lab{position:sticky;left:0;z-index:2;background:var(--card);min-width:250px;max-width:250px;padding:6px 10px;text-align:left}
+.rm thead th{position:sticky;top:0;z-index:3;background:var(--card);text-align:center;padding:4px 0}
+.rm thead tr:nth-child(2) th{top:26px}.rm thead .lab{z-index:4}
+.rm .mc{min-width:56px;width:56px;height:40px;text-align:center;cursor:pointer}
+.rm .mc.now,.rm th.now{background:rgba(46,125,79,.12)}.rm th.now{color:var(--pri);font-weight:700}
+.rm .mc:hover{box-shadow:inset 0 0 0 2px var(--pri)}
+.rm tr.grow td,.rm tr.grow .lab{background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.rm tr.grow .mc{cursor:default}.rm tr.grow .mc:hover{box-shadow:none}
+.rm .tot td{background:var(--soft);font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.rmn{color:inherit;text-decoration:none;font-weight:500}.rmn:hover{color:var(--pri);text-decoration:underline}
+.rc{font-size:11px;line-height:1.15;padding:5px 2px;border-radius:7px;margin:4px 3px}.rc b{font-size:13px}
+.rc.ok{background:#d6f0dd;color:#1b6b3a}.rc.bad{background:#fde0e0;color:#a32828}.rc.mid{background:#fff0d1;color:#8a5600}.rc.fut{background:#e4eefb;color:#1f4f85}
+body.dark .rc.ok{background:#1f4a30;color:#b6ecc7}body.dark .rc.bad{background:#4a2323;color:#ffb3b3}body.dark .rc.mid{background:#4a3818;color:#ffd48a}body.dark .rc.fut{background:#1f3550;color:#a9cdf2}
+.seg{height:22px;margin:9px 0;background:color-mix(in srgb,var(--c) 25%,transparent);position:relative;overflow:hidden}
+.seg i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.seg.f{border-radius:11px 0 0 11px;margin-left:5px}.seg.l{border-radius:0 11px 11px 0;margin-right:5px}.seg.f.l{border-radius:11px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+.mgrid label{font-size:11px;font-weight:600;color:var(--ink)}.mgrid input{padding:3px 6px;margin-top:2px}
+.fbar{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.fbar .pb{flex:1}.fbar button{padding:0 9px;font-weight:700}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;margin:2px;cursor:pointer;font-size:12px;border:1px solid var(--line)}
+.fsb{margin-top:14px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.12);font-size:12px;line-height:1.35}.fsb button{width:100%;margin-top:6px;padding:4px}
+.fsb.warn{background:#c9811a}
+@media(max-width:800px){aside{display:none}.form{grid-template-columns:1fr}.top input{width:130px}}
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<main>
+  <div class="top"><h2 id="title"></h2><input id="gs" placeholder="Search everything..." onkeydown="if(event.key==='Enter')location.hash='search/'+encodeURIComponent(this.value)"><button class="p" onclick="quickAdd()">+ Quick add</button></div>
+  <div id="view"></div>
+</main>
+<div id="modal"></div>
+<script>
+/* ============ DATA ============ */
+const LS='treeficus_brain_v1';
+const blank=()=>({leads:[],clients:[],programs:[],sessions:[],tasks:[],invoices:[],expenses:[],notes:[],proposals:[],faqs:[],roadmap:null,activities:[],
+  settings:{org:'Treeficus',currency:'₹',invPrefix:'TF-',theme:'light',target:0,lastBackup:null,faqSeeded:false,website:'www.treeficus.com',email:'',phone:'',signatory:''}});
+let db=(()=>{try{const d=JSON.parse(localStorage.getItem(LS));if(d){const b=blank();return Object.assign(b,d,{settings:Object.assign(b.settings,d.settings||{})})}}catch(e){}return blank()})();
+function save(){try{localStorage.setItem(LS,JSON.stringify(db));localStorage.setItem(LS+'_ts',new Date().toISOString())}catch(e){alert('Browser storage is full. Connect a data folder or export a backup.')}fsQueue()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=s?new Date(s+'T00:00:00'):new Date();d.setDate(d.getDate()+n);return iso(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>db.settings.currency+Number(n||0).toLocaleString('en-IN');
+const fmtD=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+const $=id=>document.getElementById(id);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+
+/* ============ SCHEMA ============ */
+const TYPES=['Corporate','College','Institution','Individual'];
+const TYPE_ICON={Corporate:'🏢',College:'🎓',Institution:'🏛️',Individual:'👤'};
+const typeFilter=()=>`<select onchange="window.leadType=this.value;render()"><option value="">All types</option>${TYPES.map(t=>`<option value="${t}" ${window.leadType===t?'selected':''}>${TYPE_ICON[t]} ${t}</option>`).join('')}</select>`;
+const STAGES=['New','Contacted','Proposal Sent','Negotiation','Won','Lost'];
+const ENT={
+ leads:{title:'Leads',one:'Lead',sort:'-created',status:'stage',log:true,label:r=>r.name,cols:['name','org','type','stage','value','nextFollowUp','otasks'],
+  fields:[{k:'name',l:'Contact name',req:1},{k:'org',l:'Organisation / College'},{k:'type',l:'Type',t:'select',o:TYPES},{k:'source',l:'Source',t:'select',o:['LinkedIn','Referral','Website','Cold outreach','Campus visit','Event','WhatsApp','Personal Connect','Other']},
+   {k:'email',l:'Email',t:'email'},{k:'phone',l:'Phone',t:'tel'},{k:'interest',l:'Program interest',t:'ref',o:'programs'},{k:'value',l:'Expected value',t:'number'},
+   {k:'stage',l:'Stage',t:'select',o:STAGES},{k:'nextFollowUp',l:'Next follow-up',t:'date'},{k:'notes',l:'Notes',t:'textarea',full:1}],
+  actions:[{l:'Create proposal',fn:leadProposal},{l:'Convert to client',fn:convertLead}]},
+ clients:{title:'Clients',one:'Client',sort:'name',status:'status',log:true,label:r=>r.name,cols:['name','type','contact','city','status','nextFollowUp','otasks'],
+  fields:[{k:'name',l:'Organisation / Client name',req:1},{k:'type',l:'Type',t:'select',o:TYPES},{k:'contact',l:'Contact person'},{k:'role',l:'Designation'},
+   {k:'email',l:'Email',t:'email'},{k:'phone',l:'Phone',t:'tel'},{k:'city',l:'City'},{k:'industry',l:'Industry / Department'},
+   {k:'status',l:'Status',t:'select',o:['Prospect','Active','Past']},{k:'nextFollowUp',l:'Next follow-up',t:'date'},{k:'tags',l:'Tags (comma separated)'},{k:'notes',l:'Notes',t:'textarea',full:1}]},
+ programs:{title:'Programs',one:'Program',sort:'name',status:'category',label:r=>r.name,cols:['name','category','duration','mode','price'],
+  fields:[{k:'name',l:'Program name',req:1},{k:'category',l:'Category',t:'select',o:['Leadership','Soft Skills','Managerial','Corporate Readiness','Coaching','Mentoring','Academic','Other']},
+   {k:'duration',l:'Duration (e.g. 2 days / 8 hrs)'},{k:'mode',l:'Mode',t:'select',o:['In-person','Online','Hybrid']},{k:'audience',l:'Target audience'},{k:'price',l:'Standard price',t:'number'},{k:'outline',l:'Outline / modules / objectives',t:'textarea',full:1}]},
+ sessions:{title:'Sessions',one:'Session',sort:'-date',status:'status',label:r=>r.title,cols:['title','client','program','date','status','fee'],
+  fields:[{k:'title',l:'Title',req:1},{k:'client',l:'Client',t:'ref',o:'clients'},{k:'program',l:'Program',t:'ref',o:'programs'},{k:'date',l:'Date',t:'date'},
+   {k:'start',l:'Start time',t:'time'},{k:'end',l:'End time',t:'time'},{k:'mode',l:'Mode',t:'select',o:['In-person','Online','Hybrid']},{k:'venue',l:'Venue / Meeting link'},
+   {k:'pax',l:'Participants',t:'number'},{k:'fee',l:'Fee',t:'number'},{k:'status',l:'Status',t:'select',o:['Planned','Confirmed','Delivered','Cancelled']},{k:'score',l:'Feedback score (out of 5)',t:'number'},
+   {k:'prep',l:'Prep checklist (one item per line)',t:'textarea',full:1},{k:'feedback',l:'Feedback / learnings',t:'textarea',full:1}],
+  actions:[{l:'Create invoice',fn:sessionInvoice}]},
+ tasks:{title:'Tasks',one:'Task',sort:'due',status:'status',label:r=>r.title,cols:['done','title','links','due','priority','status'],
+  fields:[{k:'title',l:'Task',req:1,full:1},{k:'due',l:'Due date',t:'date'},{k:'priority',l:'Priority',t:'select',o:['High','Medium','Low']},
+   {k:'category',l:'Departments',t:'select',o:['Sales','Delivery prep','Content','Admin','Finance','Marketing','Technology','Learning','Personal']},{k:'status',l:'Status',t:'select',o:['Todo','Doing','Done']},
+   {k:'lead',l:'🎯 Linked lead',t:'ref',o:'leads'},{k:'client',l:'🤝 Linked client',t:'ref',o:'clients'},{k:'proposal',l:'📄 Linked proposal',t:'ref',o:'proposals'},{k:'session',l:'🎓 Linked session',t:'ref',o:'sessions'},
+   {k:'repeat',l:'Repeat',t:'select',o:['None','Daily','Weekly','Monthly']},{k:'notes',l:'Notes',t:'textarea',full:1}]},
+ invoices:{title:'Invoices',one:'Invoice',sort:'-issued',status:'status',label:r=>r.number,cols:['number','client','amount','issued','due','status'],
+  fields:[{k:'number',l:'Invoice #',req:1},{k:'client',l:'Client',t:'ref',o:'clients'},{k:'session',l:'Session',t:'ref',o:'sessions'},{k:'amount',l:'Amount',t:'number'},
+   {k:'issued',l:'Issued on',t:'date'},{k:'due',l:'Due on',t:'date'},{k:'status',l:'Status',t:'select',o:['Draft','Sent','Paid','Cancelled']},{k:'paidDate',l:'Paid on',t:'date'},{k:'notes',l:'Notes',t:'textarea',full:1}]},
+ expenses:{title:'Expenses',one:'Expense',sort:'-date',label:r=>r.desc,cols:['date','desc','category','amount'],
+  fields:[{k:'date',l:'Date',t:'date'},{k:'desc',l:'Description',req:1},{k:'category',l:'Category',t:'select',o:['Travel','Materials','Software','Marketing','Venue','Learning','Tax / Compliance','Other']},{k:'amount',l:'Amount',t:'number'}]},
+ proposals:{title:'Proposals',one:'Proposal',sort:'-date',status:'status',label:r=>r.title,cols:['title','client','date','validUntil','total','status'],
+  fields:[{k:'title',l:'Proposal title',req:1,full:1},{k:'client',l:'Client',t:'ref',o:'clients',oc:'proposalFill()'},{k:'lead',l:'Lead',t:'ref',o:'leads',oc:'proposalFill()'},
+   {k:'to',l:'Addressed to'},{k:'program',l:'Program',t:'ref',o:'programs',oc:'proposalFill()'},{k:'date',l:'Proposal date',t:'date'},{k:'validUntil',l:'Valid until',t:'date'},
+   {k:'status',l:'Status',t:'select',o:['Draft','Sent','Accepted','Declined']},{k:'duration',l:'Duration'},{k:'mode',l:'Mode',t:'select',o:['In-person','Online','Hybrid']},
+   {k:'pax',l:'Participants',t:'number'},{k:'venue',l:'Venue / Platform'},{k:'audience',l:'Target audience',full:1},
+   {k:'intro',l:'Introduction / understanding of the need',t:'textarea',full:1},{k:'objectives',l:'Objectives (one per line)',t:'textarea',full:1},
+   {k:'agenda',l:'Agenda / modules (one per line)',t:'textarea',full:1},{k:'method',l:'Methodology',t:'textarea',full:1},{k:'outcomes',l:'Expected outcomes (one per line)',t:'textarea',full:1},
+   {k:'pricing',l:'Investment lines: Description | Qty | Rate (one per line)',t:'textarea',full:1},{k:'tax',l:'GST / tax %',t:'number'},
+   {k:'terms',l:'Terms & conditions (one per line)',t:'textarea',full:1},{k:'notes',l:'Internal notes (not printed)',t:'textarea',full:1}],
+  actions:[{l:'Preview / Print',fn:previewProposal},{l:'Duplicate',fn:dupProposal},{l:'Create session',fn:proposalSession}]},
+ faqs:{title:'FAQ',one:'FAQ',sort:'order',status:'topic',label:r=>r.question,cols:['question','topic'],
+  fields:[{k:'question',l:'Question',req:1,full:1},{k:'topic',l:'Topic',t:'select',o:['Getting started','Leads & Clients','Programs, Proposals & Sessions','Tasks & Follow-ups','Finance','Roadmap','Data & Backup']},{k:'order',l:'Display order',t:'number'},{k:'answer',l:'Answer',t:'textarea',full:1}]},
+ notes:{title:'Notes & Ideas',one:'Note',sort:'-date',status:'tag',label:r=>r.title,cols:['title','tag','date'],
+  fields:[{k:'title',l:'Title',req:1,full:1},{k:'tag',l:'Tag',t:'select',o:['Idea','Meeting','Learning','Content','Reflection','Other']},{k:'date',l:'Date',t:'date'},{k:'body',l:'Note',t:'textarea',full:1}]}
+};
+const COLORS={Won:'',Active:'',Paid:'',Delivered:'',Done:'',Confirmed:'',Lost:'b-gry',Cancelled:'b-gry',Past:'b-gry',Draft:'b-gry',Low:'b-gry',Todo:'b-gry',
+  High:'b-red',Overdue:'b-red',Negotiation:'b-amb',Medium:'b-amb',Sent:'b-amb',Doing:'b-amb','Proposal Sent':'b-amb',Planned:'b-blu',New:'b-blu',Contacted:'b-blu',Prospect:'b-blu'};
+const badge=v=>v?`<span class="badge ${COLORS[v]??'b-blu'}">${esc(v)}</span>`:'';
+const nameOf=(coll,id)=>{const r=db[coll].find(x=>x.id===id);return r?ENT[coll].label(r):''};
+const invStatus=i=>i.status==='Sent'&&i.due&&i.due<today()?'Overdue':i.status;
+
+/* ============ GENERIC CRUD ============ */
+function cell(ent,r,k){
+  const f=ENT[ent].fields.find(x=>x.k===k)||{};
+  if(k==='done')return `<input type="checkbox" style="width:auto" ${r.status==='Done'?'checked':''} onclick="event.stopPropagation();toggleTask('${r.id}')">`;
+  let v=r[k];
+  if(k==='type'&&(ent==='leads'||ent==='clients'))return v?`${TYPE_ICON[v]||''} ${esc(v)}`:'';
+  if(k==='links')return taskLinks(r).map(x=>`<span class="badge b-gry" style="cursor:pointer;margin:1px" onclick="event.stopPropagation();edit('${x[0]}','${x[1]}')">${x[2]} ${esc(nameOf(x[0],x[1]))}</span>`).join(' ');
+  if(k==='otasks'){const o=openTasks(ent,r.id);if(!o.length)return '<span class="mute">—</span>';const od=o.filter(t=>t.due&&t.due<today()).length;return `<span class="badge ${od?'b-red':'b-amb'}">☑ ${o.length}${od?' ('+od+' overdue)':''}</span>`}
+  if(k==='total')return money(propTotals(r).total);
+  if(ent==='invoices'&&k==='status')return badge(invStatus(r));
+  if(f.t==='ref')return esc(nameOf(f.o,v));
+  if(f.t==='date')return (k==='due'||k==='nextFollowUp')&&v&&v<today()&&r.status!=='Done'&&!['Won','Lost','Paid'].includes(r.stage||r.status)?`<span style="color:var(--bad)">${fmtD(v)}</span>`:fmtD(v);
+  if(f.t==='number'&&['value','price','fee','amount'].includes(k))return v!==''&&v!=null?money(v):'';
+  if(f.t==='select'&&['stage','status','priority','tag'].includes(k))return badge(v);
+  if(k==='title'&&ent==='tasks')return `<span class="${r.status==='Done'?'done':''}">${esc(v)}</span>`;
+  return esc(v);
+}
+function listView(ent,opts={}){
+  const E=ENT[ent];const q=(window['q_'+ent]||'').toLowerCase(),fl=window['f_'+ent]||'';
+  let rows=db[ent].filter(r=>(!q||(JSON.stringify(Object.values(r))+(ent==='tasks'?linkText(r):'')).toLowerCase().includes(q))&&(!fl||(ent==='invoices'?invStatus(r):r[E.status])===fl)&&(ent!=='leads'||!window.leadType||r.type===window.leadType));
+  const sk=E.sort.replace('-',''),dir=E.sort[0]==='-'?-1:1;
+  rows.sort((a,b)=>String(a[sk]||'￿').localeCompare(String(b[sk]||'￿'))*dir);
+  let statusOpts=E.status?E.fields.find(f=>f.k===E.status).o:[];
+  return `<div class="bar"><input placeholder="Filter..." value="${esc(q)}" oninput="window.q_${ent}=this.value;renderKeep(this)">
+   ${E.status?`<select onchange="window.f_${ent}=this.value;render()"><option value="">All ${E.status}</option>${statusOpts.map(o=>`<option ${o===fl?'selected':''}>${o}</option>`).join('')}</select>`:''}
+   ${opts.extra||''}<span class="sp" style="flex:1"></span><button class="p" onclick="edit('${ent}')">+ New ${E.one}</button></div>
+   <div class="card" style="padding:0;overflow:auto"><table><thead><tr>${E.cols.map(c=>`<th>${c==='done'?'':esc(({links:'Linked to',otasks:'Open tasks'})[c]||(E.fields.find(f=>f.k===c)||{l:c}).l)}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map(r=>`<tr class="row" onclick="edit('${ent}','${r.id}')">${E.cols.map(c=>`<td>${cell(ent,r,c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="9" class="mute" style="padding:24px;text-align:center">Nothing here yet. Click “+ New ${E.one}”.</td></tr>`}
+   </tbody></table></div>`;
+}
+function renderKeep(el){const pos=el.selectionStart;render();const n=document.querySelector('.bar input');if(n){n.focus();n.setSelectionRange(pos,pos)}}
+function fieldHtml(f,v){
+  const id='f_'+f.k;v=v??'';
+  if(f.t==='textarea')return `<textarea id="${id}">${esc(v)}</textarea>`;
+  const oc=f.oc?` onchange="${f.oc}"`:'';
+  if(f.t==='select')return `<select id="${id}"${oc}>${f.o.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+  if(f.t==='ref')return `<select id="${id}"${oc}><option value="">—</option>${db[f.o].map(r=>`<option value="${r.id}" ${r.id===v?'selected':''}>${esc(ENT[f.o].label(r))}</option>`).join('')}</select>`;
+  return `<input id="${id}" type="${f.t||'text'}" value="${esc(v)}" ${f.t==='number'?'step="any"':''}>`;
+}
+function edit(ent,id,defaults){
+  const E=ENT[ent];let r=id?db[ent].find(x=>x.id===id):null;
+  const def=Object.assign({},defaults||{});
+  if(!r){E.fields.forEach(f=>{if(f.t==='select'&&def[f.k]==null)def[f.k]=f.o[0]});
+    if(ent==='invoices'&&!def.number)def.number=db.settings.invPrefix+String(db.invoices.length+1).padStart(3,'0');
+    if(ent==='invoices'&&!def.issued){def.issued=today();def.due=addDays(null,15)}
+    if(ent==='proposals'){def.date=def.date||today();def.validUntil=def.validUntil||addDays(null,30);def.tax=def.tax??18;def.status='Draft';
+      def.method=def.method||'Interactive, experiential learning: facilitator-led discussion, case studies, role-plays, group activities and reflection exercises.';
+      def.terms=def.terms||'50% advance to confirm the dates; balance on completion of the program\nGST extra as applicable\nTravel and accommodation, if outstation, to be borne by the client\nRescheduling requires at least 7 days notice\nParticipant materials and certificates included'}
+    if(ent==='notes'&&!def.date)def.date=today();if(ent==='expenses'&&!def.date)def.date=today()}
+  const v=r||def;
+  const tl=LINK[ent]&&r?`<div class="full"><label>Linked tasks &nbsp;<button class="s p" onclick="addTaskFor('${ent}','${id}')">+ Add task</button></label><div class="log" id="tasklist">${taskListHtml(ent,id)}</div></div>`:'';
+  const log=E.log&&r?`<div class="full"><label>Activity log</label><div class="log" id="logbox">${logHtml(ent,id)}</div>
+    <div style="display:flex;gap:6px"><select id="lt" style="width:110px"><option>Call</option><option>Email</option><option>WhatsApp</option><option>Meeting</option><option>Note</option></select><input id="ltx" placeholder="What happened?"><button onclick="addLog('${ent}','${id}')">Add</button></div></div>`:'';
+  $('modal').innerHTML=`<div class="modal-bg" onmousedown="if(event.target===this)closeModal()"><div class="modal"><h3>${r?'Edit':'New'} ${E.one}</h3>
+   <div class="form">${E.fields.map(f=>`<div class="${f.full?'full':''}"><label>${f.l}${f.req?' *':''}</label>${fieldHtml(f,v[f.k])}</div>`).join('')}${tl}${log}</div>
+   <div class="acts">${r?`<button class="d" onclick="del('${ent}','${id}')">Delete</button>`:''}${(E.actions||[]).map((a,i)=>r?`<button onclick="runAction('${ent}',${i},'${id}')">${a.l}</button>`:'').join('')}<span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="p" onclick="saveRec('${ent}','${id||''}')">Save</button></div></div></div>`;
+  const first=$('f_'+E.fields[0].k);if(first)first.focus();
+}
+function closeModal(){$('modal').innerHTML='';window.retTo=null}
+function saveRec(ent,id){
+  const E=ENT[ent];const o={};const rt=ent==='tasks'?window.retTo:null;
+  for(const f of E.fields){const el=$('f_'+f.k);let v=el.value;if(f.t==='number')v=v===''?'':+v;o[f.k]=v;
+    if(f.req&&!v){el.focus();toast(f.l+' is required');return}}
+  let rec;
+  if(id){rec=db[ent].find(x=>x.id===id);const old=rec.stage;Object.assign(rec,o);
+    if(ent==='leads'&&old!==rec.stage)logAct('leads',id,'Note','Stage: '+old+' → '+rec.stage)}
+  else{rec=Object.assign({id:uid(),created:new Date().toISOString()},o);db[ent].push(rec)}
+  if(ent==='invoices'&&rec.status==='Paid'&&!rec.paidDate)rec.paidDate=today();
+  if(ent==='tasks'&&rec.status==='Done'&&!rec.doneOn){rec.doneOn=today();spawnRepeat(rec)}
+  if(ent==='proposals'&&rec.status==='Sent'&&rec.lead){const L=db.leads.find(x=>x.id===rec.lead);if(L&&['New','Contacted'].includes(L.stage)){L.stage='Proposal Sent';logAct('leads',L.id,'Note','Proposal sent: '+rec.title)}}
+  save();closeModal();render();toast('Saved');
+  if(rt&&db[rt.ent].some(x=>x.id===rt.id))edit(rt.ent,rt.id);
+  if(ent==='leads'&&rec.stage==='Won'&&!rec.clientId&&confirm('Lead marked Won. Convert to a client now?'))convertLead(rec);
+}
+function del(ent,id){if(!confirm('Delete this record?'))return;db[ent]=db[ent].filter(x=>x.id!==id);db.activities=db.activities.filter(a=>a.ref!==ent+id);save();closeModal();render()}
+function runAction(ent,i,id){const r=db[ent].find(x=>x.id===id);ENT[ent].actions[i].fn(r)}
+function logAct(ent,id,type,text){db.activities.push({id:uid(),ref:ent+id,date:new Date().toISOString(),type,text});save()}
+function logHtml(ent,id){const a=db.activities.filter(x=>x.ref===ent+id).sort((x,y)=>y.date.localeCompare(x.date));
+  return a.map(x=>`<div><b>${esc(x.type)}</b> <span class="mute">${new Date(x.date).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span> — ${esc(x.text)}</div>`).join('')||'<span class="mute">No activity yet.</span>'}
+function addLog(ent,id){const t=$('ltx').value.trim();if(!t)return;logAct(ent,id,$('lt').value,t);$('ltx').value='';$('logbox').innerHTML=logHtml(ent,id)}
+
+/* ============ ACTIONS ============ */
+function convertLead(l){
+  const c={id:uid(),created:new Date().toISOString(),name:l.org||l.name,type:l.type,contact:l.name,email:l.email,phone:l.phone,status:'Active',notes:l.notes||'',nextFollowUp:''};
+  db.clients.push(c);db.tasks.forEach(t=>{if(t.lead===l.id&&!t.client)t.client=c.id});const L=db.leads.find(x=>x.id===l.id);L.clientId=c.id;L.stage='Won';
+  db.activities.filter(a=>a.ref==='leads'+l.id).forEach(a=>db.activities.push(Object.assign({},a,{id:uid(),ref:'clients'+c.id})));
+  save();closeModal();toast('Client created');location.hash='clients';render();
+}
+function sessionInvoice(s){closeModal();edit('invoices',null,{client:s.client,session:s.id,amount:s.fee,notes:s.title})}
+function toggleTask(id){const t=db.tasks.find(x=>x.id===id);
+  if(t.status==='Done'){t.status='Todo';t.doneOn=''}else{t.status='Done';t.doneOn=today();spawnRepeat(t)}save();render()}
+function spawnRepeat(t){const n={Daily:1,Weekly:7}[t.repeat];if(!n&&t.repeat!=='Monthly')return;
+  let d=new Date((t.due||today())+'T00:00:00');if(n)d.setDate(d.getDate()+n);else d.setMonth(d.getMonth()+1);
+  db.tasks.push(Object.assign({},t,{id:uid(),due:iso(d),status:'Todo',doneOn:'',created:new Date().toISOString()}));toast('Next repeat scheduled')}
+function quickAdd(){
+  $('modal').innerHTML=`<div class="modal-bg" onmousedown="if(event.target===this)closeModal()"><div class="modal" style="max-width:360px"><h3>Quick add</h3>
+  ${[['tasks','☑ Task'],['leads','🎯 Lead'],['sessions','🎓 Session'],['notes','📝 Note'],['expenses','💸 Expense'],['invoices','🧾 Invoice'],['clients','🤝 Client']].map(([k,l])=>`<button style="display:block;width:100%;margin-bottom:6px;text-align:left" onclick="closeModal();edit('${k}')">${l}</button>`).join('')}</div></div>`;
+}
+
+/* ============ FOLLOW-UPS ============ */
+function followItems(){
+  const out=[];
+  db.leads.filter(l=>l.nextFollowUp&&!['Won','Lost'].includes(l.stage)).forEach(l=>out.push({d:l.nextFollowUp,t:'lead',id:l.id,label:l.name+(l.org?' · '+l.org:''),sub:l.stage}));
+  db.clients.filter(c=>c.nextFollowUp&&c.status!=='Past').forEach(c=>out.push({d:c.nextFollowUp,t:'client',id:c.id,label:c.name,sub:'Client'}));
+  db.tasks.filter(t=>t.due&&t.status!=='Done').forEach(t=>out.push({d:t.due,t:'task',id:t.id,label:t.title,sub:t.priority+' · '+(linkText(t)||t.category)}));
+  db.invoices.filter(i=>i.status==='Sent'&&i.due).forEach(i=>out.push({d:i.due,t:'invoice',id:i.id,label:'Payment due: '+i.number+' ('+money(i.amount)+')',sub:nameOf('clients',i.client)}));
+  return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+const dueCount=()=>followItems().filter(i=>i.d<=today()).length;
+function followRow(i){
+  const ic={lead:'🎯',client:'🤝',task:'☑',invoice:'🧾'}[i.t];
+  const act=(i.t==='lead'||i.t==='client')?`<button class="s p" onclick="doFollow('${i.t}','${i.id}')">Log & reschedule</button>`:i.t==='task'?`<button class="s p" onclick="toggleTask('${i.id}')">Done</button>`:`<button class="s p" onclick="markPaid('${i.id}')">Mark paid</button>`;
+  const ed={lead:'leads',client:'clients',task:'tasks',invoice:'invoices'}[i.t];
+  return `<tr><td>${ic}</td><td><a href="#" onclick="edit('${ed}','${i.id}');return false" style="color:inherit"><b>${esc(i.label)}</b></a><br><small class="mute">${esc(i.sub)}</small></td><td>${i.d<today()?`<span style="color:var(--bad)">${fmtD(i.d)}</span>`:fmtD(i.d)}</td><td style="text-align:right">${act}</td></tr>`;
+}
+function doFollow(t,id){
+  const ent=t==='lead'?'leads':'clients';
+  $('modal').innerHTML=`<div class="modal-bg"><div class="modal" style="max-width:440px"><h3>Log follow-up</h3><div class="form">
+  <div><label>Type</label><select id="ft"><option>Call</option><option>Email</option><option>WhatsApp</option><option>Meeting</option></select></div>
+  <div><label>Next follow-up</label><input type="date" id="fd" value="${addDays(null,7)}"></div>
+  <div class="full"><label>What happened?</label><textarea id="fn"></textarea></div></div>
+  <div class="acts"><button onclick="closeModal()">Cancel</button><span class="sp"></span><button onclick="saveFollow('${ent}','${id}',true)">No further follow-up</button><button class="p" onclick="saveFollow('${ent}','${id}')">Save</button></div></div></div>`;
+}
+function saveFollow(ent,id,none){const r=db[ent].find(x=>x.id===id);logAct(ent,id,$('ft').value,$('fn').value||'Follow-up done');
+  r.nextFollowUp=none?'':$('fd').value;if(ent==='leads'&&r.stage==='New')r.stage='Contacted';save();closeModal();render()}
+function markPaid(id){const i=db.invoices.find(x=>x.id===id);i.status='Paid';i.paidDate=today();save();render();toast('Marked paid')}
+
+/* ============ VIEWS ============ */
+const NAV=[['dashboard','🏠','Dashboard'],['followups','⏰','Follow-ups'],['leads','🎯','Leads'],['clients','🤝','Clients'],['proposals','📄','Proposals'],['sessions','🎓','Sessions'],['calendar','📅','Calendar'],['roadmap','🧭','Roadmap'],['tasks','☑','Tasks'],['programs','📚','Programs'],['finance','💰','Finance'],['notes','📝','Notes & Ideas'],['faq','❓','Help & FAQ'],['settings','⚙','Settings']];
+function render(){
+  const r=(location.hash.slice(1)||'dashboard').split('/');const v=r[0];
+  const dc=dueCount();
+  $('side').innerHTML=`<h1>🌳 ${esc(db.settings.org)} Brain</h1><small>Training · Coaching · Mentoring</small>`+NAV.map(([k,i,l])=>`<a href="#${k}" class="${v===k?'on':''}">${i} ${l}${k==='followups'&&dc?`<span class="cnt">${dc}</span>`:''}</a>`).join('')+`<div class="fsb" id="fsbadge">${fsBadgeInner()}</div>`;
+  document.body.classList.toggle('dark',db.settings.theme==='dark');
+  const T=(NAV.find(n=>n[0]===v)||[0,0,'Search'])[2];$('title').textContent=T;document.title=T+' · Treeficus Brain';
+  const fn={dashboard,followups,leads,clients:()=>listView('clients'),proposals:()=>listView('proposals'),sessions:sessionsView,calendar,roadmap,tasks:tasksView,programs:()=>listView('programs'),finance,notes:()=>listView('notes'),faq,settings,search}[v]||dashboard;
+  const sc=document.querySelector('.rm-scroll'),sx=sc?sc.scrollLeft:null,sy=sc?sc.scrollTop:null;
+  $('view').innerHTML=fn(r[1]);
+  if(v==='roadmap'){const n=document.querySelector('.rm-scroll');if(n){if(sx!=null){n.scrollLeft=sx;n.scrollTop=sy}else rmToday()}}
+}
+function dashboard(){
+  const t=today(),ym=t.slice(0,7);
+  const open=db.leads.filter(l=>!['Won','Lost'].includes(l.stage));
+  const rev=db.invoices.filter(i=>i.status==='Paid'&&(i.paidDate||'').startsWith(ym)).reduce((s,i)=>s+ +i.amount,0);
+  const out=db.invoices.filter(i=>i.status==='Sent').reduce((s,i)=>s+ +i.amount,0);
+  const tgt=+db.settings.target||0;
+  const due=followItems().filter(i=>i.d<=t);
+  const up=db.sessions.filter(s=>s.date>=t&&s.date<=addDays(null,14)&&s.status!=='Cancelled').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const won=db.leads.filter(l=>l.stage==='Won').length,lost=db.leads.filter(l=>l.stage==='Lost').length;
+  const bk=db.settings.lastBackup;const bkOld=!bk||(Date.now()-new Date(bk))>7*864e5;
+  const empty=!db.leads.length&&!db.clients.length&&!db.sessions.length;
+  return `${fsBanner()}${empty?`<div class="card" style="margin-bottom:14px"><h3>Welcome to your Brain 🌳</h3>Start by adding a <a href="#leads">lead</a>, a <a href="#programs">program</a> or a <a href="#tasks">task</a>. Or <a href="#" onclick="loadSample();return false">load sample data</a> to explore. Everything is saved in this browser only, so export a backup from Settings regularly.</div>`:''}
+  ${bkOld&&!empty?`<div class="card" style="margin-bottom:14px;border-color:var(--warn)">⚠ ${bk?'Last backup was '+fmtD(bk.slice(0,10)):'You have never backed up.'} <a href="#" onclick="exportData();return false">Download backup now</a></div>`:''}
+  <div class="grid g4" style="margin-bottom:14px">
+   <div class="card kpi"><div class="l">Open leads</div><div class="v">${open.length}</div></div>
+   <div class="card kpi"><div class="l">Pipeline value</div><div class="v">${money(open.reduce((s,l)=>s+ +l.value,0))}</div></div>
+   <div class="card kpi"><div class="l">Revenue this month</div><div class="v">${money(rev)}</div>${tgt?`<div class="pb"><i style="width:${Math.min(100,rev/tgt*100)}%"></i></div><small class="mute">${Math.round(rev/tgt*100)}% of ${money(tgt)} target</small>`:''}</div>
+   <div class="card kpi"><div class="l">Outstanding payments</div><div class="v">${money(out)}</div></div>
+   <div class="card kpi"><div class="l">Win rate</div><div class="v">${won+lost?Math.round(won/(won+lost)*100)+'%':'—'}</div></div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><h3>⏰ Due today & overdue (${due.length})</h3><table><tbody>${due.map(followRow).join('')||'<tr><td class="mute">All clear. 🎉</td></tr>'}</tbody></table></div>
+   <div class="card"><h3>🎓 Sessions in next 14 days</h3><table><tbody>${up.map(s=>`<tr class="row" onclick="edit('sessions','${s.id}')"><td><b>${esc(s.title)}</b><br><small class="mute">${esc(nameOf('clients',s.client))} ${esc(s.venue||'')}</small></td><td>${fmtD(s.date)}<br><small>${esc(s.start||'')}</small></td><td>${badge(s.status)}</td></tr>`).join('')||'<tr><td class="mute">No sessions scheduled.</td></tr>'}</tbody></table></div>
+   <div class="card"><h3>🎯 Pipeline</h3>${STAGES.map(s=>{const L=db.leads.filter(l=>l.stage===s);const mx=Math.max(1,...STAGES.map(x=>db.leads.filter(l=>l.stage===x).length));return `<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="width:110px">${s}</span><div class="pb" style="flex:1"><i style="width:${L.length/mx*100}%"></i></div><span style="width:100px;text-align:right">${L.length} · ${money(L.reduce((a,l)=>a+ +l.value,0))}</span></div>`}).join('')}</div>
+   <div class="card"><h3>🕘 Recent activity</h3>${db.activities.slice(-6).reverse().map(a=>`<div style="padding:4px 0;border-bottom:1px dashed var(--line)"><b>${esc(a.type)}</b> · ${esc(a.text)}<br><small class="mute">${esc(nameOf(a.ref.startsWith('leads')?'leads':'clients',a.ref.replace(/^(leads|clients)/,'')))} · ${new Date(a.date).toLocaleDateString('en-GB')}</small></div>`).join('')||'<span class="mute">Nothing logged yet.</span>'}</div>
+  </div>`;
+}
+function followups(){
+  const t=today(),wk=addDays(null,7),it=followItems();
+  const g=[['Overdue',it.filter(i=>i.d<t)],['Today',it.filter(i=>i.d===t)],['Next 7 days',it.filter(i=>i.d>t&&i.d<=wk)],['Later',it.filter(i=>i.d>wk)]];
+  return g.map(([n,a])=>`<div class="card" style="margin-bottom:14px"><h3>${n} (${a.length})</h3><table><tbody>${a.map(followRow).join('')||'<tr><td class="mute">Nothing.</td></tr>'}</tbody></table></div>`).join('');
+}
+function leads(){
+  if(window.leadView==='list')return listView('leads',{extra:`${typeFilter()}<button onclick="leadView='kanban';render()">Board view</button>`});
+  return `<div class="bar"><button onclick="leadView='list';render()">List view</button>${typeFilter()}<span class="mute">${Object.entries(TYPE_ICON).map(([t,i])=>i+' '+t).join(' · ')}</span><span style="flex:1"></span><button class="p" onclick="edit('leads')">+ New Lead</button></div>
+  <div class="kan">${STAGES.map(s=>{const L=db.leads.filter(l=>l.stage===s&&(!window.leadType||l.type===window.leadType));return `<div class="col" ondragover="event.preventDefault()" ondrop="dropLead(event,'${s}')"><h4><span>${s}</span><span class="mute">${L.length} · ${money(L.reduce((a,l)=>a+ +l.value,0))}</span></h4>
+   ${L.map(l=>`<div class="k" draggable="true" ondragstart="event.dataTransfer.setData('t','${l.id}')" onclick="edit('leads','${l.id}')"><b><span title="${esc(l.type||'')}">${TYPE_ICON[l.type]||'❔'}</span> ${esc(l.name)}</b><small>${esc(l.org||'')}</small><br>${l.value?`<small>${money(l.value)}</small> `:''}${l.nextFollowUp?`<small style="color:${l.nextFollowUp<today()?'var(--bad)':'var(--mute)'}">⏰ ${fmtD(l.nextFollowUp)}</small> `:''}${cell('leads',l,'otasks').replace('mute">—</span>','mute"></span>')}</div>`).join('')}</div>`}).join('')}</div>`;
+}
+function dropLead(e,stage){e.preventDefault();const l=db.leads.find(x=>x.id===e.dataTransfer.getData('t'));if(!l||l.stage===stage)return;
+  logAct('leads',l.id,'Note','Stage: '+l.stage+' → '+stage);l.stage=stage;save();render();
+  if(stage==='Won'&&!l.clientId&&confirm('Convert to client now?'))convertLead(l)}
+function sessionsView(){
+  const del=db.sessions.filter(s=>s.status==='Delivered');const sc=del.filter(s=>s.score);
+  const ex=`<span class="mute">Delivered: ${del.length} · Avg feedback: ${sc.length?(sc.reduce((a,s)=>a+ +s.score,0)/sc.length).toFixed(1):'—'}/5</span>`;
+  return listView('sessions',{extra:ex});
+}
+function tasksView(){return listView('tasks')}
+function calendar(){
+  const now=window.calD||new Date();const y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),t=today();
+  const ev=d=>{const a=[];
+    db.sessions.filter(s=>s.date===d&&s.status!=='Cancelled').forEach(s=>a.push(['session','sessions',s.id,(s.start||'')+' '+s.title]));
+    db.tasks.filter(x=>x.due===d).forEach(x=>{const dn=x.status==='Done',late=!dn&&d<t;a.push(['task','tasks',x.id,(dn?'✅ ':late?'⚠️ ':'')+x.title,dn?'tdone':late?'tlate':'']) });
+    db.leads.filter(x=>x.nextFollowUp===d&&!['Won','Lost'].includes(x.stage)).forEach(x=>a.push(['follow','leads',x.id,'📞 '+x.name]));
+    db.clients.filter(x=>x.nextFollowUp===d).forEach(x=>a.push(['follow','clients',x.id,'📞 '+x.name]));
+    db.invoices.filter(x=>x.status==='Sent'&&x.due===d).forEach(x=>a.push(['inv','invoices',x.id,'₹ '+x.number]));return a};
+  let cells='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d),e=ev(s);
+    cells+=`<div class="day ${s===t?'t':''} ${d.getMonth()!==m?'o':''}"><span class="n" onclick="edit('tasks',null,{due:'${s}'})" title="Add task">${d.getDate()}</span>${e.slice(0,3).map(x=>`<div class="ev e-${x[0]} ${x[4]||''}" onclick="edit('${x[1]}','${x[2]}')" title="${esc(x[3])}">${esc(x[3])}</div>`).join('')}${e.length>3?`<small class="mute">+${e.length-3} more</small>`:''}</div>`}
+  return `<div class="bar"><button onclick="calMove(-1)">‹</button><b style="min-width:150px;text-align:center">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button onclick="calMove(1)">›</button><button onclick="calD=new Date();render()">Today</button>
+   <span class="mute"><span class="badge" style="background:var(--blue);color:#fff">Session</span> <span class="badge" style="background:var(--warn);color:#fff">Task</span> <span class="badge" style="background:#8aa293;color:#fff">✅ Done</span> <span class="badge" style="background:var(--bad);color:#fff">⚠️ Overdue task</span> <span class="badge" style="background:var(--pri);color:#fff">Follow-up</span> <span class="badge" style="background:var(--bad);color:#fff">Payment</span></span></div>
+   <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>`;
+}
+function calMove(n){const d=window.calD||new Date();window.calD=new Date(d.getFullYear(),d.getMonth()+n,1);render()}
+function finance(){
+  const tab=window.finTab||'invoices',t=today(),ym=t.slice(0,7);
+  const paid=db.invoices.filter(i=>i.status==='Paid');
+  const inc=ym=>paid.filter(i=>(i.paidDate||'').startsWith(ym)).reduce((s,i)=>s+ +i.amount,0);
+  const exp=ym=>db.expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((s,e)=>s+ +e.amount,0);
+  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push(d.getFullYear()+'-'+p2(d.getMonth()+1))}
+  const mx=Math.max(1,...months.map(m=>Math.max(inc(m),exp(m))));
+  const od=db.invoices.filter(i=>invStatus(i)==='Overdue').reduce((s,i)=>s+ +i.amount,0);
+  return `<div class="grid g4" style="margin-bottom:14px">
+   <div class="card kpi"><div class="l">Income (this month)</div><div class="v">${money(inc(ym))}</div></div>
+   <div class="card kpi"><div class="l">Expenses (this month)</div><div class="v">${money(exp(ym))}</div></div>
+   <div class="card kpi"><div class="l">Net (this month)</div><div class="v">${money(inc(ym)-exp(ym))}</div></div>
+   <div class="card kpi"><div class="l">Overdue</div><div class="v" style="color:var(--bad)">${money(od)}</div></div></div>
+   <div class="card" style="margin-bottom:14px"><h3>Last 6 months <small class="mute">(green income, orange expenses)</small></h3><div class="chart">${months.map(m=>`<div class="c"><div class="bars"><i style="background:var(--pri);height:${inc(m)/mx*100}%" title="${money(inc(m))}"></i><i style="background:var(--warn);height:${exp(m)/mx*100}%" title="${money(exp(m))}"></i></div>${m.slice(5)}/${m.slice(2,4)}</div>`).join('')}</div></div>
+   <div class="bar"><button class="${tab==='invoices'?'p':''}" onclick="finTab='invoices';render()">Invoices</button><button class="${tab==='expenses'?'p':''}" onclick="finTab='expenses';render()">Expenses</button></div>${listView(tab)}`;
+}
+function notesView(){return listView('notes')}
+function search(q){
+  q=decodeURIComponent(q||'').toLowerCase();if(!q)return '<div class="card">Type something in the search box and press Enter.</div>';
+  const out=[];['leads','clients','sessions','proposals','tasks','programs','notes','invoices','faqs'].forEach(k=>db[k].forEach(r=>{if(JSON.stringify(Object.values(r)).toLowerCase().includes(q))out.push(`<tr class="row" onclick="edit('${k}','${r.id}')"><td>${badge(ENT[k].one)}</td><td>${esc(ENT[k].label(r))}</td></tr>`)}));
+  return `<div class="card"><h3>Results for “${esc(q)}” (${out.length})</h3><table><tbody>${out.join('')||'<tr><td class="mute">No matches.</td></tr>'}</tbody></table></div>`;
+}
+function settings(){
+  const s=db.settings;
+  return `<div class="grid g2"><div class="card"><h3>Profile & preferences</h3><div class="form">
+   <div><label>Organisation</label><input id="s_org" value="${esc(s.org)}"></div><div><label>Currency symbol</label><input id="s_cur" value="${esc(s.currency)}"></div>
+   <div><label>Invoice prefix</label><input id="s_pre" value="${esc(s.invPrefix)}"></div><div><label>Monthly revenue target</label><input id="s_tgt" type="number" value="${s.target||''}"></div>
+   <div><label>Website (on proposals)</label><input id="s_web" value="${esc(s.website)}"></div><div><label>Business email</label><input id="s_em" value="${esc(s.email)}"></div>
+   <div><label>Business phone</label><input id="s_ph" value="${esc(s.phone)}"></div><div><label>Signatory name</label><input id="s_sig" value="${esc(s.signatory)}"></div>
+   <div><label>Theme</label><select id="s_th"><option value="light" ${s.theme==='light'?'selected':''}>Light</option><option value="dark" ${s.theme==='dark'?'selected':''}>Dark</option></select></div></div>
+   <div class="acts"><button class="p" onclick="saveSettings()">Save</button><button onclick="enableNotif()">Enable reminder notifications</button></div></div>
+  ${fsSettingsHtml()}
+  <div class="card"><h3>Backup & data</h3><p class="mute">Data lives in this browser (localStorage). Export a JSON backup weekly and keep it in Google Drive/OneDrive. Last backup: ${s.lastBackup?new Date(s.lastBackup).toLocaleString():'never'}.</p>
+   <div class="acts"><button class="p" onclick="exportData()">⬇ Export JSON</button><button onclick="$('imp').click()">⬆ Import JSON</button><input type="file" id="imp" accept=".json" hidden onchange="importData(this)">
+   <button onclick="exportCSV()">Export leads CSV</button></div>
+   <div class="acts"><button onclick="loadSample()">Load sample data</button><button class="d" onclick="wipe()">Erase everything</button></div></div></div>`;
+}
+function saveSettings(){const s=db.settings;s.org=$('s_org').value;s.currency=$('s_cur').value;s.invPrefix=$('s_pre').value;s.target=+$('s_tgt').value;s.theme=$('s_th').value;s.website=$('s_web').value;s.email=$('s_em').value;s.phone=$('s_ph').value;s.signatory=$('s_sig').value;save();render();toast('Saved')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function exportData(){db.settings.lastBackup=new Date().toISOString();save();download('treeficus-brain-'+today()+'.json',JSON.stringify(db,null,2),'application/json');render()}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!confirm('This replaces ALL current data. Continue?'))return;db=Object.assign(blank(),d);save();render();toast('Imported')}catch(e){alert('Invalid file')}};r.readAsText(f)}
+function exportCSV(){const c=['name','org','type','email','phone','source','stage','value','nextFollowUp'];
+  download('leads-'+today()+'.csv',[c.join(',')].concat(db.leads.map(l=>c.map(k=>'"'+String(l[k]??'').replace(/"/g,'""')+'"').join(','))).join('\n'),'text/csv')}
+function wipe(){if(confirm('Erase ALL data? Export a backup first!')&&confirm('Really erase everything?')){db=blank();save();render()}}
+function enableNotif(){if(!('Notification' in window))return alert('Not supported');Notification.requestPermission().then(p=>{toast('Notifications '+p);checkDue()})}
+function checkDue(){const n=dueCount();if(n&&window.Notification&&Notification.permission==='granted'&&sessionStorage.nd!==today()+n){sessionStorage.nd=today()+n;new Notification('Treeficus Brain',{body:n+' item(s) due today or overdue'})}}
+function loadSample(){
+  if(db.leads.length&&!confirm('Add sample data to existing data?'))return;
+  const t=today(),id=()=>uid();const p1={id:id(),name:'Leadership Essentials',category:'Leadership',duration:'2 days',mode:'In-person',audience:'First-time managers',price:60000,outline:'Self-awareness, delegation, feedback, team motivation'};
+  const p2_={id:id(),name:'Campus to Corporate',category:'Corporate Readiness',duration:'3 days',mode:'In-person',audience:'Final-year students',price:45000,outline:'Communication, etiquette, interviews, teamwork'};
+  const c1={id:id(),name:'Acme Technologies',type:'Corporate',contact:'Priya Nair',email:'priya@acme.example',status:'Active',city:'Bengaluru',nextFollowUp:addDays(null,3)};
+  db.programs.push(p1,p2_);db.clients.push(c1);
+  db.leads.push({id:id(),name:'Dr. R. Kumar',org:'Sunrise Engineering College',type:'College',stage:'Proposal Sent',value:90000,nextFollowUp:addDays(null,-1),interest:p2_.id,source:'Referral'},
+   {id:id(),name:'Anita Rao',org:'BrightPath Pvt Ltd',type:'Corporate',stage:'New',value:120000,nextFollowUp:t,source:'LinkedIn',interest:p1.id});
+  db.sessions.push({id:id(),title:'Leadership Essentials – Batch 1',client:c1.id,program:p1.id,date:addDays(null,5),start:'10:00',end:'17:00',mode:'In-person',status:'Confirmed',fee:60000,pax:20,prep:'Print workbooks\nConfirm projector'});
+  db.tasks.push({id:id(),title:'Send proposal to Sunrise College',due:t,priority:'High',category:'Sales',status:'Todo',repeat:'None'},{id:id(),title:'Weekly LinkedIn post',due:addDays(null,2),priority:'Medium',category:'Marketing',status:'Todo',repeat:'Weekly'});
+  db.invoices.push({id:id(),number:db.settings.invPrefix+'001',client:c1.id,amount:60000,issued:addDays(null,-20),due:addDays(null,-5),status:'Sent'});
+  save();render();toast('Sample data loaded');
+}
+/* ============ ROADMAP (targets / plans / actuals) ============ */
+const RM_STATUS=['Not started','In progress','Done','On hold'];
+Object.assign(COLORS,{'Not started':'b-gry','On hold':'b-amb'});
+const R=()=>db.roadmap;
+const curK=()=>today().slice(0,7);
+const mFull=k=>new Date(k+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const mShort=k=>new Date(k+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short'});
+const mIdx=k=>{const [y,m]=R().start.split('-').map(Number),[a,b]=k.split('-').map(Number);return (a-y)*12+(b-m)};
+const mKey=(k,n)=>{const [y,m]=k.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rmMonths(){return Array.from({length:R().months},(_,i)=>{const k=mKey(R().start,i);return{k,y:+k.slice(0,4),i}})}
+function rmSeed(){
+  const mk=(name,x)=>Object.assign({id:uid(),name,mode:'span',unit:'',plan:{},actual:{},start:'',end:'',progress:0,status:'Not started',notes:''},x||{});
+  const g=(name,color,items)=>({id:uid(),name,color,collapsed:false,items});
+  const outreach=()=>mk('Out reach',{mode:'count',unit:'outreach activities',plan:{'2027-01':2,'2027-02':4,'2027-03':6,'2027-04':8,'2027-05':10}});
+  const L=a=>a.map(n=>mk(n));
+  return{start:'2026-11',months:26,groups:[
+   g('Books','#2f6fb3',L(['Silence (Romance)','6Ts (Mystery)','Voice in the Head (Spiritual)','Poetries','Kids story1','Kids story2','Kids story3','Kids story4','Kids story5','Fitness Book','Book of Plays'])),
+   g('Apps','#e05a5a',L(['My Reads','Signet','App3','App4','App5','App6','App7','App8','App9','App10'])),
+   g('Amazon','#7cc243',L(['Drawing book','Coloring book - theme 1','Dot Connect book','Puzzle book','Coloring book - theme 2'])),
+   g('Lectures','#9b6bd1',[outreach(),...L(['Corp Ready','Lecture2'])]),
+   g('Freelancing','#7a8aa8',L(['Freelancing','Powerapps']).slice(1)),
+   g('Coaching & Training','#d4a017',[outreach(),...L(['Psych safety','Emotional Intelligence','AI Human Transformation'])]),
+   g('Agents','#2e9e8f',L(['Agent 1','Agent 2','Agent 3','Agent 4','Agent 5','Agent 6']))]};
+}
+function rmFind(iid){for(const g of R().groups){const it=g.items.find(x=>x.id===iid);if(it)return{g,it}}return null}
+const sumOf=(o,pred)=>Object.entries(o||{}).filter(([k])=>!pred||pred(k)).reduce((s,[,v])=>s+(+v||0),0);
+function itemDone(it){
+  if(it.status==='Done')return 1;
+  if(it.mode==='count'){const tp=sumOf(it.plan);return tp?Math.min(1,sumOf(it.actual)/tp):0}
+  return clamp((+it.progress||0)/100,0,1);
+}
+function itemBehind(it){const c=curK();
+  if(it.status==='Done')return false;
+  if(it.mode==='count')return sumOf(it.plan,k=>k<c)>sumOf(it.actual,k=>k<c);
+  return !!(it.end&&it.end<c);
+}
+function rmEnsure(k){if(!k)return;const i=mIdx(k);if(i<0){R().start=k;R().months+=-i}else if(i>=R().months)R().months=i+1}
+function rmVisible(){return R().groups.filter(g=>!window.rmGroup||g.id===window.rmGroup)}
+function rmAllItems(){return rmVisible().flatMap(g=>g.items.map(it=>({g,it})))}
+
+function roadmap(){
+  if(!db.roadmap){db.roadmap=rmSeed();save()}
+  const view=window.rmView||'timeline',all=rmAllItems(),cur=curK();
+  const done=all.filter(x=>x.it.status==='Done').length,prog=all.filter(x=>x.it.status==='In progress').length,beh=all.filter(x=>itemBehind(x.it)).length;
+  const cards=R().groups.map(g=>{const p=g.items.length?Math.round(g.items.reduce((s,i)=>s+itemDone(i),0)/g.items.length*100):0;
+    const cnt=g.items.filter(i=>i.mode==='count'),tp=cnt.reduce((s,i)=>s+sumOf(i.plan),0),ta=cnt.reduce((s,i)=>s+sumOf(i.actual),0);
+    return `<div class="card gcard" style="--c:${g.color}" onclick="rmGroup='${window.rmGroup===g.id?'':g.id}';render()" title="Click to focus on this group"><div class="ring" style="--c:${g.color};--p:${p}"><span>${p}%</span></div>
+    <div><b>${esc(g.name)}</b><br><small class="mute">${g.items.filter(i=>i.status==='Done').length}/${g.items.length} done${tp?` · ${ta}/${tp} target`:''}</small></div></div>`}).join('');
+  return `<div class="gcards">${cards||'<div class="card">No groups yet.</div>'}</div>
+  <div class="bar"><div class="seg-t"><button class="${view==='timeline'?'on':''}" onclick="rmView='timeline';render()">📅 Timeline</button><button class="${view==='board'?'on':''}" onclick="rmView='board';render()">🗂 Board</button></div>
+   <select onchange="rmGroup=this.value;render()"><option value="">All groups</option>${R().groups.map(g=>`<option value="${g.id}" ${window.rmGroup===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>
+   <span class="mute">${all.length} items · ${prog} in progress · ${done} done · <span style="color:${beh?'var(--bad)':'inherit'}">${beh} behind plan</span></span><span style="flex:1"></span>
+   ${view==='timeline'?`<button onclick="rmToday()">Today</button><button onclick="rmExtend()">+6 months</button>`:''}
+   <button onclick="rmGroupEdit()">+ Group</button><button class="p" onclick="rmItem()">+ Item</button></div>
+  ${rmFocusHtml()}
+  ${view==='timeline'?rmGrid():rmBoard()}
+  <p class="mute" style="margin-top:12px">Tip: click any month cell to set plan/actual (numeric items) or start/end (timeline items). <a href="#" onclick="rmCSV();return false">Export CSV</a> · <a href="#" onclick="rmReset();return false">Reset to original Excel plan</a></p>`;
+}
+function rmGrid(){
+  const M=rmMonths(),cur=curK();
+  const yrs=[];M.forEach(m=>{const l=yrs[yrs.length-1];if(l&&l.y===m.y)l.n++;else yrs.push({y:m.y,n:1})});
+  let h=`<div class="rm-scroll"><table class="rm"><thead><tr style="height:26px"><th class="lab"></th>${yrs.map(y=>`<th colspan="${y.n}">${y.y}</th>`).join('')}</tr>
+   <tr><th class="lab" style="text-align:left;padding-left:10px">Item</th>${M.map(m=>`<th class="${m.k===cur?'now':''}" data-k="${m.k}">${mShort(m.k)}</th>`).join('')}</tr></thead><tbody>`;
+  for(const g of rmVisible()){
+    const p=g.items.length?Math.round(g.items.reduce((s,i)=>s+itemDone(i),0)/g.items.length*100):0;
+    h+=`<tr class="grow" style="--c:${g.color}"><td class="lab"><span onclick="rmToggle('${g.id}')" style="cursor:pointer">${g.collapsed?'▸':'▾'} <b>${esc(g.name)}</b></span> <small class="mute">${g.items.length} · ${p}%</small>
+     <span style="float:right"><button class="s" title="Add item" onclick="rmItem(null,'${g.id}')">+</button> <button class="s" title="Edit group" onclick="rmGroupEdit('${g.id}')">✎</button></span></td>${M.map(()=>'<td class="mc"></td>').join('')}</tr>`;
+    if(g.collapsed)continue;
+    for(const it of g.items){
+      const label=`<td class="lab"><span class="dot" style="background:${g.color}"></span> <a href="#" class="rmn" onclick="rmItem('${it.id}');return false">${esc(it.name)}</a> ${it.mode==='count'?`<small class="mute">· ${esc(it.unit||'target')}</small>`:(!it.start?'<small class="mute">· unscheduled</small>':'')}${it.status!=='Not started'?' '+badge(it.status):''}</td>`;
+      const s=it.start||it.end,e=it.end||it.start;
+      h+=`<tr>${label}${M.map(m=>{const k=m.k;let c='';
+        if(it.mode==='count'){const pl=it.plan[k],ac=it.actual[k];
+          if(pl!=null||ac!=null){let cl='ok';if(pl>0&&(ac||0)<pl)cl=k<cur?'bad':k===cur?'mid':'fut';
+            c=`<div class="rc ${cl}" title="Plan ${pl??'–'} · Actual ${ac??'–'}"><b>${ac??'–'}</b>/${pl??'–'}</div>`}}
+        else if(s&&k>=s&&k<=e){const n=mIdx(e)-mIdx(s)+1,j=mIdx(k)-mIdx(s),pr=it.status==='Done'?100:(+it.progress||0),f=clamp(pr/100*n-j,0,1);
+          c=`<div class="seg ${j===0?'f':''} ${j===n-1?'l':''}" style="--c:${g.color}" title="${esc(it.name)}: ${pr}%"><i style="width:${f*100}%"></i></div>`}
+        return `<td class="mc ${k===cur?'now':''}" onclick="rmCell('${it.id}','${k}')">${c}</td>`}).join('')}</tr>`;
+    }
+  }
+  const cn=rmAllItems().filter(x=>x.it.mode==='count');
+  h+=`<tr class="tot"><td class="lab"><b>Σ Numeric targets</b> <small class="mute">actual / plan</small></td>${M.map(m=>{const P=cn.reduce((s,x)=>s+(+x.it.plan[m.k]||0),0),A=cn.reduce((s,x)=>s+(+x.it.actual[m.k]||0),0);
+    return `<td class="mc ${m.k===cur?'now':''}" style="cursor:default">${P||A?`<b>${A}</b>/${P}`:''}</td>`}).join('')}</tr></tbody></table></div>`;
+  return h;
+}
+function rmBoard(){
+  const items=rmAllItems();
+  return `<div class="kan">${RM_STATUS.map(s=>{const L=items.filter(x=>x.it.status===s);return `<div class="col" ondragover="event.preventDefault()" ondrop="rmDrop(event,'${s}')"><h4><span>${s}</span><span class="mute">${L.length}</span></h4>
+   ${L.map(({g,it})=>`<div class="k" style="border-left:4px solid ${g.color}" draggable="true" ondragstart="event.dataTransfer.setData('t','${it.id}')" onclick="rmItem('${it.id}')"><b>${esc(it.name)}</b><small>${esc(g.name)}</small><br>
+     ${it.mode==='count'?`<small>${sumOf(it.actual)}/${sumOf(it.plan)} ${esc(it.unit||'')}</small>`:`<small>${it.start?mFull(it.start)+' → '+mFull(it.end||it.start):'unscheduled'}</small>`}
+     <div class="pb" style="margin-top:4px"><i style="width:${Math.round(itemDone(it)*100)}%;background:${g.color}"></i></div></div>`).join('')}</div>`}).join('')}</div>`;
+}
+function rmDrop(e,s){e.preventDefault();const f=rmFind(e.dataTransfer.getData('t'));if(!f||f.it.status===s)return;f.it.status=s;
+  if(s==='Done')f.it.progress=100;else if(s==='In progress'&&!+f.it.progress&&f.it.mode==='span')f.it.progress=10;save();render()}
+function rmFocusHtml(){
+  const M=rmMonths();let k=window.rmFocusK||curK();if(!M.some(m=>m.k===k))k=M[0].k;
+  const items=rmAllItems(),cnt=items.filter(x=>x.it.mode==='count'&&(x.it.plan[k]!=null||x.it.actual[k]!=null));
+  const act=items.filter(x=>x.it.mode==='span'&&x.it.status!=='Done'&&((x.it.start&&(x.it.start<=k&&(x.it.end||x.it.start)>=k))||(!x.it.start&&x.it.status==='In progress')));
+  const att=items.filter(x=>itemBehind(x.it));
+  const nav=n=>`onclick="rmFocusK='${mKey(k,n)}';render()"`;
+  return `<div class="grid g2" style="margin-bottom:14px"><div class="card"><h3><button class="s" ${nav(-1)}>‹</button> 🎯 Focus: ${mFull(k)} <button class="s" ${nav(1)}>›</button> ${k!==curK()?`<button class="s" onclick="rmFocusK='';render()">this month</button>`:''}</h3>
+    ${cnt.map(({g,it})=>{const p=+it.plan[k]||0,a=+it.actual[k]||0;return `<div class="fbar"><span class="dot" style="background:${g.color}"></span><span style="min-width:150px"><a href="#" class="rmn" onclick="rmItem('${it.id}');return false">${esc(it.name)}</a><br><small class="mute">${esc(g.name)}</small></span>
+      <div class="pb"><i style="width:${p?Math.min(100,a/p*100):(a?100:0)}%;background:${a>=p&&p?'var(--pri)':g.color}"></i></div><b style="min-width:54px;text-align:center">${a}/${p||'–'}</b><button onclick="rmBump('${it.id}','${k}',-1)">−</button><button class="p" onclick="rmBump('${it.id}','${k}',1)">+</button></div>`}).join('')}
+    ${act.map(({g,it})=>`<div class="fbar"><span class="dot" style="background:${g.color}"></span><span style="min-width:150px"><a href="#" class="rmn" onclick="rmItem('${it.id}');return false">${esc(it.name)}</a><br><small class="mute">${esc(g.name)} · ${it.end?'ends '+mFull(it.end):'in progress'}</small></span>
+      <input type="range" min="0" max="100" step="5" value="${+it.progress||0}" style="padding:0" onchange="rmProg('${it.id}',this.value)"><b style="min-width:42px;text-align:right">${+it.progress||0}%</b></div>`).join('')}
+    ${!cnt.length&&!act.length?'<span class="mute">Nothing planned for this month. Click a month cell in the timeline to plan something.</span>':''}</div>
+   <div class="card"><h3>⚠ Needs attention (${att.length})</h3>${att.map(({g,it})=>`<span class="chip" style="border-color:${g.color}" onclick="rmItem('${it.id}')"><span class="dot" style="background:${g.color}"></span> ${esc(it.name)} <small class="mute">${it.mode==='count'?'behind target':'past end '+mFull(it.end)}</small></span>`).join('')||'<span class="mute">Everything is on track. 🎉</span>'}</div></div>`;
+}
+function rmBump(iid,k,d){const it=rmFind(iid).it;it.actual[k]=Math.max(0,(+it.actual[k]||0)+d);if(it.status==='Not started')it.status='In progress';save();render()}
+function rmProg(iid,v){const it=rmFind(iid).it;it.progress=+v;it.status=+v>=100?'Done':+v>0?'In progress':it.status;save();render()}
+function rmToggle(gid){const g=R().groups.find(x=>x.id===gid);g.collapsed=!g.collapsed;save();render()}
+function rmExtend(){R().months+=6;save();render();const n=document.querySelector('.rm-scroll');if(n)n.scrollLeft=n.scrollWidth}
+function rmToday(){const n=document.querySelector('.rm-scroll');if(!n)return;const th=n.querySelector('th[data-k="'+curK()+'"]');n.scrollLeft=th?Math.max(0,th.offsetLeft-300):0}
+function rmReset(){if(confirm('Replace the roadmap with the original plan from your Excel sheet? Your current roadmap edits will be lost.')){db.roadmap=rmSeed();save();render()}}
+function rmCSV(){const M=rmMonths();const rows=[['Group','Item','Type','Unit','Status','Progress %','Start','End'].concat(M.flatMap(m=>[m.k+' plan',m.k+' actual']))];
+  R().groups.forEach(g=>g.items.forEach(it=>rows.push([g.name,it.name,it.mode,it.unit,it.status,it.progress,it.start,it.end].concat(M.flatMap(m=>[it.plan[m.k]??'',it.actual[m.k]??''])))));
+  download('roadmap-'+today()+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}
+
+/* cell quick-editor */
+function rmCell(iid,k){
+  const {g,it}=rmFind(iid);const shell=b=>`<div class="modal-bg" onmousedown="if(event.target===this)closeModal()"><div class="modal" style="max-width:360px"><h3><span class="dot" style="background:${g.color}"></span> ${esc(it.name)}</h3><div class="mute" style="margin-bottom:10px">${mFull(k)}</div>${b}</div></div>`;
+  if(it.mode==='count'){
+    const en=`onkeydown="if(event.key==='Enter')rmCellSave('${iid}','${k}')"`;
+    $('modal').innerHTML=shell(`<div class="form"><div><label>Plan (target)</label><input id="qp" type="number" min="0" value="${it.plan[k]??''}" ${en}></div><div><label>Actual (done)</label><input id="qa" type="number" min="0" value="${it.actual[k]??''}" ${en}></div></div>
+     <div class="acts"><button onclick="rmItem('${iid}')">Open item</button><span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="p" onclick="rmCellSave('${iid}','${k}')">Save</button></div>`);
+    $('qa').focus();$('qa').select();
+  }else{
+    $('modal').innerHTML=shell(`<p class="mute">${it.start?`Scheduled ${mFull(it.start)} → ${mFull(it.end||it.start)}`:'Not scheduled yet.'}</p>
+     <div class="acts" style="flex-direction:column;align-items:stretch"><button class="p" onclick="rmSpanSet('${iid}','${k}','both')">Single month here</button><button onclick="rmSpanSet('${iid}','${k}','start')">Start here</button><button onclick="rmSpanSet('${iid}','${k}','end')">End here</button>
+     ${it.start?`<button class="d" onclick="rmSpanSet('${iid}','${k}','clear')">Clear dates</button>`:''}<button onclick="rmItem('${iid}')">Open item…</button></div>`);
+  }
+}
+function rmCellSave(iid,k){const it=rmFind(iid).it;
+  for(const [o,id] of [[it.plan,'qp'],[it.actual,'qa']]){const v=$(id).value;if(v==='')delete o[k];else o[k]=+v}
+  if(it.status==='Not started'&&sumOf(it.actual))it.status='In progress';save();closeModal();render()}
+function rmSpanSet(iid,k,w){const it=rmFind(iid).it;
+  if(w==='clear'){it.start='';it.end=''}else if(w==='both'){it.start=k;it.end=k}
+  else if(w==='start'){it.start=k;if(!it.end||it.end<k)it.end=k}else{it.end=k;if(!it.start||it.start>k)it.start=k}
+  save();closeModal();render()}
+
+/* item editor */
+function rmItem(iid,gid){
+  const f=iid?rmFind(iid):null;
+  const it=f?f.it:{name:'',mode:'span',unit:'',status:'Not started',progress:0,start:'',end:'',notes:'',plan:{},actual:{}};
+  const gsel=R().groups.map(g=>`<option value="${g.id}" ${(f?f.g.id:gid)===g.id?'selected':''}>${esc(g.name)}</option>`).join('');
+  const M=rmMonths();
+  $('modal').innerHTML=`<div class="modal-bg" onmousedown="if(event.target===this)closeModal()"><div class="modal" style="max-width:780px"><h3>${f?'Edit':'New'} roadmap item</h3><div class="form">
+   <div class="full"><label>Name *</label><input id="rm_name" value="${esc(it.name)}"></div>
+   <div><label>Group</label><select id="rm_group">${gsel}</select></div>
+   <div><label>Type</label><select id="rm_mode" onchange="rmModeUI()"><option value="span" ${it.mode==='span'?'selected':''}>Timeline: start → end with % complete</option><option value="count" ${it.mode==='count'?'selected':''}>Numeric: target per month</option></select></div>
+   <div><label>Status</label><select id="rm_status">${RM_STATUS.map(s=>`<option ${s===it.status?'selected':''}>${s}</option>`).join('')}</select></div>
+   <div id="rm_unitw"><label>Unit (e.g. outreach calls)</label><input id="rm_unit" value="${esc(it.unit)}"></div>
+   <div class="full" id="rm_span" style="display:none"><div class="form"><div><label>Start month</label><input type="month" id="rm_start" value="${it.start}"></div><div><label>End month</label><input type="month" id="rm_end" value="${it.end}"></div>
+     <div class="full"><label>Progress: <b id="rm_pv">${+it.progress||0}</b>%</label><input type="range" id="rm_prog" min="0" max="100" step="5" value="${+it.progress||0}" style="padding:0" oninput="$('rm_pv').textContent=this.value"></div></div></div>
+   <div class="full" id="rm_count" style="display:none"><label>Monthly plan & actual</label>
+     <div style="display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin-bottom:6px"><div><small>From</small><input type="month" id="ff" value="${curK()}" style="width:140px"></div><div><small>To</small><input type="month" id="ft" value="${mKey(curK(),4)}" style="width:140px"></div>
+      <div><small>First value</small><input type="number" id="fv" value="2" style="width:90px"></div><div><small>+ step per month</small><input type="number" id="fs" value="2" style="width:90px"></div><button onclick="rmFill()">⚡ Fill plan</button></div>
+     <div class="mgrid">${M.map(m=>`<div><label>${mFull(m.k)}</label><input type="number" min="0" id="rp_${m.k}" placeholder="Plan" value="${it.plan[m.k]??''}"><input type="number" min="0" id="ra_${m.k}" placeholder="Actual" value="${it.actual[m.k]??''}"></div>`).join('')}</div></div>
+   <div class="full"><label>Notes</label><textarea id="rm_notes">${esc(it.notes)}</textarea></div></div>
+   <div class="acts">${f?`<button class="d" onclick="rmDelItem('${iid}')">Delete</button><button onclick="rmTask('${iid}')">+ Task</button>`:''}<span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="p" onclick="rmSaveItem('${iid||''}')">Save</button></div></div></div>`;
+  rmModeUI();$('rm_name').focus();
+}
+function rmModeUI(){const c=$('rm_mode').value==='count';$('rm_span').style.display=c?'none':'block';$('rm_count').style.display=c?'block':'none';$('rm_unitw').style.display=c?'block':'none'}
+function rmFill(){const a=$('ff').value,b=$('ft').value;if(!a||!b||b<a)return toast('Pick a valid range');
+  const v=+$('fv').value,s=+$('fs').value;for(let i=0;mKey(a,i)<=b;i++){const el=$('rp_'+mKey(a,i));if(el)el.value=Math.max(0,v+s*i)}toast('Plan filled. Save to keep it.')}
+function rmSaveItem(iid){
+  const name=$('rm_name').value.trim();if(!name){$('rm_name').focus();return toast('Name is required')}
+  const mode=$('rm_mode').value,gid=$('rm_group').value;let f=iid?rmFind(iid):null;
+  const it=f?f.it:{id:uid(),plan:{},actual:{}};
+  Object.assign(it,{name,mode,unit:$('rm_unit').value,status:$('rm_status').value,notes:$('rm_notes').value,start:$('rm_start').value,end:$('rm_end').value,progress:+$('rm_prog').value});
+  if(it.start&&it.end&&it.end<it.start)it.end=it.start;
+  if(it.start&&!it.end)it.end=it.start;
+  if(it.status==='Done')it.progress=100;else if(it.progress>=100)it.status='Done';
+  for(const m of rmMonths()){for(const [o,p] of [[it.plan,'rp_'],[it.actual,'ra_']]){const v=$(p+m.k).value;if(v==='')delete o[m.k];else o[m.k]=+v}}
+  rmEnsure(it.start);rmEnsure(it.end);
+  if(f&&f.g.id!==gid)f.g.items=f.g.items.filter(x=>x.id!==it.id);
+  if(!f||f.g.id!==gid)R().groups.find(g=>g.id===gid).items.push(it);
+  save();closeModal();render();toast('Saved');
+}
+function rmDelItem(iid){if(!confirm('Delete this item?'))return;const f=rmFind(iid);f.g.items=f.g.items.filter(x=>x.id!==iid);save();closeModal();render()}
+function rmTask(iid){const f=rmFind(iid);closeModal();edit('tasks',null,{title:f.it.name+' ('+f.g.name+')',category:'Content',due:addDays(null,3)})}
+
+/* group editor */
+function rmGroupEdit(gid){
+  const g=gid?R().groups.find(x=>x.id===gid):{name:'',color:'#2e7d4f'};
+  const sw=['#2f6fb3','#e05a5a','#7cc243','#9b6bd1','#7a8aa8','#d4a017','#2e9e8f','#e0731e','#c2467f'];
+  $('modal').innerHTML=`<div class="modal-bg" onmousedown="if(event.target===this)closeModal()"><div class="modal" style="max-width:420px"><h3>${gid?'Edit':'New'} group</h3><div class="form">
+   <div class="full"><label>Group name *</label><input id="gn" value="${esc(g.name)}"></div>
+   <div class="full"><label>Colour</label><div>${sw.map(c=>`<span class="dot" style="background:${c};width:24px;height:24px;margin:2px;cursor:pointer" onclick="$('gc').value='${c}'"></span>`).join('')} <input type="color" id="gc" value="${g.color}" style="width:50px;padding:0;display:inline-block;vertical-align:middle"></div></div></div>
+   <div class="acts">${gid?`<button class="d" onclick="rmDelGroup('${gid}')">Delete</button><button onclick="rmMoveGroup('${gid}',-1)">↑</button><button onclick="rmMoveGroup('${gid}',1)">↓</button>`:''}<span class="sp"></span><button onclick="closeModal()">Cancel</button><button class="p" onclick="rmSaveGroup('${gid||''}')">Save</button></div></div></div>`;
+  $('gn').focus();
+}
+function rmSaveGroup(gid){const n=$('gn').value.trim();if(!n)return toast('Name is required');
+  if(gid){const g=R().groups.find(x=>x.id===gid);g.name=n;g.color=$('gc').value}else R().groups.push({id:uid(),name:n,color:$('gc').value,collapsed:false,items:[]});
+  save();closeModal();render()}
+function rmDelGroup(gid){const g=R().groups.find(x=>x.id===gid);if(!confirm('Delete group "'+g.name+'" and its '+g.items.length+' items?'))return;R().groups=R().groups.filter(x=>x.id!==gid);if(window.rmGroup===gid)window.rmGroup='';save();closeModal();render()}
+function rmMoveGroup(gid,d){const a=R().groups,i=a.findIndex(x=>x.id===gid),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render();rmGroupEdit(gid)}
+
+/* ============ DATA FOLDER (one JSON file per collection) ============ */
+const COLL=['leads','clients','programs','sessions','proposals','tasks','invoices','expenses','notes','faqs','activities'];
+const fs={handle:null,dir:null,ready:false,state:'off',last:{},at:null,err:'',timer:null,chain:Promise.resolve()};
+const fsSupported=()=>!!window.showDirectoryPicker;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('treeficus-brain',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbOp(mode,fn){const d=await idb();return new Promise((res,rej)=>{const q=fn(d.transaction('kv',mode).objectStore('kv'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const idbGet=k=>idbOp('readonly',s=>s.get(k)),idbPut=(k,v)=>idbOp('readwrite',s=>s.put(v,k)),idbDel=k=>idbOp('readwrite',s=>s.delete(k));
+async function fsWrite(name,text){const fh=await fs.dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
+async function fsRead(name){try{const fh=await fs.dir.getFileHandle(name);return await (await fh.getFile()).text()}catch(e){if(e.name==='NotFoundError')return null;throw e}}
+function schemaDoc(){
+  const cols={};
+  for(const c of COLL){const E=ENT[c];if(!E){cols[c]={file:c+'.json',primaryKey:'id',description:'Activity log entries. "ref" is "<collection><id>", pointing to a lead or client.',fields:{id:'text',ref:'text',date:'datetime',type:'text',text:'text'},foreignKeys:[{field:'ref',references:['leads.id','clients.id']}]};continue}
+    const fields={id:'text',created:'datetime'},fks=[];
+    E.fields.forEach(f=>{fields[f.k]=f.t||'text';if(f.t==='ref')fks.push({field:f.k,references:f.o+'.id'})});
+    if(c==='leads'){fields.clientId='text';fks.push({field:'clientId',references:'clients.id'})}
+    cols[c]={file:c+'.json',primaryKey:'id',label:E.title,fields,foreignKeys:fks}}
+  cols.roadmap={file:'roadmap.json',description:'groups[] -> items[]; count items hold plan/actual maps keyed by YYYY-MM, timeline items hold start/end/progress.'};
+  cols.settings={file:'settings.json',description:'Organisation preferences (single object).'};
+  return{app:'Treeficus Brain',schemaVersion:1,collections:cols};
+}
+function fileTexts(){const t={};
+  COLL.forEach(c=>t[c+'.json']=JSON.stringify({collection:c,count:db[c].length,records:db[c]},null,2));
+  t['roadmap.json']=JSON.stringify({collection:'roadmap',data:db.roadmap},null,2);
+  t['settings.json']=JSON.stringify({collection:'settings',data:db.settings},null,2);
+  t['_schema.json']=JSON.stringify(schemaDoc(),null,2);return t}
+function fsQueue(){if(!fs.dir||!fs.ready)return;clearTimeout(fs.timer);fs.state='saving';fsBadge();fs.timer=setTimeout(()=>fsFlush(),500)}
+function fsFlush(force){
+  if(!fs.dir||!fs.ready)return Promise.resolve();
+  fs.chain=fs.chain.then(async()=>{
+    try{const t=fileTexts();let n=0;
+      for(const [name,text] of Object.entries(t)){if(force||fs.last[name]!==text){await fsWrite(name,text);fs.last[name]=text;n++}}
+      if(n||force)await fsWrite('meta.json',JSON.stringify({app:'Treeficus Brain',savedAt:localStorage.getItem(LS+'_ts')||new Date().toISOString(),files:Object.keys(t)},null,2));
+      fs.state='saved';fs.at=new Date()}
+    catch(e){console.error(e);fs.state='error';fs.err=e.message||String(e)}
+    fsBadge()});
+  return fs.chain;
+}
+async function fsLoad(){
+  const b=blank(),d={},last={};
+  for(const c of COLL){const tx=await fsRead(c+'.json');if(tx){d[c]=JSON.parse(tx).records||[];last[c+'.json']=tx}}
+  for(const n of ['roadmap','settings']){const tx=await fsRead(n+'.json');if(tx){d[n]=JSON.parse(tx).data;last[n+'.json']=tx}}
+  d.settings=Object.assign(b.settings,d.settings||{});
+  let meta={};try{meta=JSON.parse(await fsRead('meta.json')||'{}')}catch(e){}
+  db=Object.assign(b,d);fs.last=last;
+  localStorage.setItem(LS,JSON.stringify(db));localStorage.setItem(LS+'_ts',meta.savedAt||new Date().toISOString());
+}
+async function fsActivate(){
+  fs.ready=false;
+  try{
+    fs.dir=await fs.handle.getDirectoryHandle('data',{create:true});
+    let meta=null;try{meta=JSON.parse(await fsRead('meta.json')||'null')}catch(e){throw new Error('meta.json is not valid JSON. Fix or delete it.')}
+    const localTs=localStorage.getItem(LS+'_ts')||'';
+    if(meta&&meta.savedAt&&meta.savedAt>=localTs){localStorage.setItem(LS+'_prev',localStorage.getItem(LS)||'');await fsLoad();fs.ready=true;toast('Loaded your data from the folder')}
+    else{fs.last={};fs.ready=true;await fsFlush(true);toast('Data folder connected and saved')}
+    fs.state=fs.state==='error'?'error':'saved';fs.at=fs.at||new Date();
+  }catch(e){console.error(e);fs.state='error';fs.err=e.message;fs.ready=false;toast('Could not use folder: '+e.message)}
+  render();
+}
+async function fsInit(){
+  if(!fsSupported()){fs.state='unsupported';return fsBadge()}
+  try{const h=await idbGet('dir');if(!h){fs.state='off';return fsBadge()}
+    fs.handle=h;const p=await h.queryPermission({mode:'readwrite'});
+    if(p==='granted')await fsActivate();else{fs.state='perm';render()}}
+  catch(e){console.error(e);fs.state='off';fsBadge()}
+}
+async function fsConnect(){
+  try{
+    if(!fs.handle){fs.handle=await window.showDirectoryPicker({mode:'readwrite',id:'treeficus-brain'});await idbPut('dir',fs.handle)}
+    else if(await fs.handle.requestPermission({mode:'readwrite'})!=='granted')return;
+    await fsActivate();
+  }catch(e){if(e.name!=='AbortError'){fs.state='error';fs.err=e.message;toast('Could not open folder. Pick a sub-folder such as TF Brain, not Downloads itself.');fsBadge()}}
+}
+async function fsPick(){fs.handle=null;fs.ready=false;await fsConnect()}
+async function fsDisconnect(){if(!confirm('Disconnect the data folder? Your files stay on disk, and the app goes back to browser-only storage.'))return;
+  fs.handle=null;fs.dir=null;fs.ready=false;fs.state='off';await idbDel('dir');render()}
+async function fsReload(){if(!fs.dir||!confirm('Replace what is on screen with the data from the JSON files?'))return;
+  try{localStorage.setItem(LS+'_prev',localStorage.getItem(LS)||'');await fsLoad();render();toast('Reloaded from files')}catch(e){alert('Could not read files: '+e.message)}}
+async function fsCheck(){ // pick up changes made elsewhere (e.g. synced by OneDrive)
+  if(!fs.ready||$('modal').innerHTML)return;
+  try{const m=JSON.parse(await fsRead('meta.json')||'null');if(m&&m.savedAt>(localStorage.getItem(LS+'_ts')||'')){await fsLoad();render();toast('Updated from changes in the data folder')}}catch(e){}
+}
+function fsBadgeInner(){
+  const s=fs.state,tm=fs.at?fs.at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  if(s==='unsupported')return '💾 Browser storage only<br><small>Use Chrome or Edge to save to a folder</small>';
+  if(s==='off')return '💾 Browser-only storage<button onclick="fsConnect()">Connect data folder</button>';
+  if(s==='perm')return `🔒 Folder “${esc(fs.handle.name)}” needs permission<button onclick="fsConnect()">Reconnect</button>`;
+  if(s==='saving')return '⏳ Saving to folder…';
+  if(s==='error')return `⚠ Save problem<br><small>${esc(fs.err)}</small><button onclick="fsConnect()">Reconnect</button>`;
+  return `✅ Saved to folder · ${tm}<br><small>${esc(fs.handle?fs.handle.name:'')}/data</small>`;
+}
+function fsBadge(){const b=$('fsbadge');if(b)b.innerHTML=fsBadgeInner()}
+function fsBanner(){
+  if(!fsSupported()||(fs.state!=='off'&&fs.state!=='perm'))return '';
+  return `<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><b>📁 Save your data to a folder.</b> Right now it only lives in this browser. Connect a folder (for example this <i>TF Brain</i> folder or a OneDrive folder) and the app keeps one JSON file per data type there, which you can read, back up and move. <button class="p" onclick="fsConnect()" style="margin-left:8px">${fs.state==='perm'?'Reconnect folder':'Connect data folder'}</button></div>`;
+}
+function fsSettingsHtml(){
+  if(!fsSupported())return `<div class="card"><h3>📁 Data folder</h3><p class="mute">This browser cannot write to folders. Open the app in Chrome or Edge to enable it.</p></div>`;
+  const on=!!fs.handle;
+  return `<div class="card"><h3>📁 Data folder (JSON database)</h3>
+   <p>${on?`Folder: <b>${esc(fs.handle.name)}/data</b><br>Status: ${fs.state==='saved'?'✅ in sync':fs.state==='perm'?'🔒 needs permission':fs.state==='error'?'⚠ '+esc(fs.err):fs.state}`:'<span class="mute">Not connected. Data is stored only inside this browser.</span>'}</p>
+   <div class="acts"><button class="p" onclick="fsConnect()">${on?(fs.state==='perm'?'Reconnect':'Re-check'):'Connect folder'}</button>${on?`<button onclick="fsPick()">Change folder</button><button onclick="fsFlush(true).then(()=>toast('Saved'))">Save now</button><button onclick="fsReload()">Reload from files</button><button class="d" onclick="fsDisconnect()">Disconnect</button>`:''}</div>
+   <p class="mute" style="margin-top:10px">Files written: ${[...COLL,'roadmap','settings'].map(c=>c+'.json').join(', ')}, plus <code>_schema.json</code> (fields and relationships) and <code>meta.json</code>. Edits sync automatically after each change.</p></div>`;
+}
+/* ============ HELP & FAQ (stored in faqs.json) ============ */
+function faqSeed(){
+  const T=['Getting started','Leads & Clients','Programs, Proposals & Sessions','Tasks & Follow-ups','Finance','Roadmap','Data & Backup'];
+  const q=(t,question,answer)=>({question,answer,topic:T[t]});
+  const a=[
+   q(1,'What is the difference between a Lead and a Client?','A lead is a prospect who has not bought yet. It moves through the pipeline: New, Contacted, Proposal Sent, Negotiation, Won or Lost.\nA client is an organisation or person you work with or have worked with. Sessions, invoices and repeat business attach to the client.\nWhen a lead is Won, click "Convert to client". The details, activity log and tasks move across.'),
+   q(1,'When should I create a lead for an existing client?','Create a new lead when a client shows interest in a new piece of work, for example a Corporate Readiness program after a Leadership one. It lets you track that opportunity and its win or loss separately. For simple repeat work you can skip the lead and add a proposal or session directly on the client.'),
+   q(2,'What is the difference between Programs, Proposals and Sessions?','Program: a reusable offering in your catalog, such as "Leadership Essentials, 2 days". It has no client and no date.\nProposal: a priced offer written for one client or lead, with objectives, agenda, investment and terms.\nSession: one scheduled delivery of a program for a client, with a date, venue, participants, fee and feedback.\nFlow: Program, then Proposal, then Session, then Invoice.'),
+   q(2,'How do I go from a client enquiry to an invoice?','1. Add the enquiry as a Lead.\n2. Click "Create proposal" on the lead, review it, print it as PDF and mark it Sent.\n3. When they accept, mark the proposal Accepted and the lead Won, then convert to a client.\n4. On the proposal click "Create session" and fill in the date and venue.\n5. After delivery mark the session Delivered, add the feedback score, and click "Create invoice".'),
+   q(2,'How do I send a proposal as a PDF?','Open the proposal and click "Preview / Print". A new page opens with your letterhead. Click "Print / Save as PDF" and choose Save as PDF as the destination. Save the proposal first, because the preview uses the saved version. If nothing opens, allow pop-ups for the page.'),
+   q(2,'Can one proposal lead to several sessions?','Yes. Click "Create session" on the proposal once per batch. Each session can be invoiced separately or together.'),
+   q(3,'How do I connect a task to a lead or client?','In a task, use the Linked lead, client, proposal or session fields. You can also open the lead, client, proposal or session and click "+ Add task" in the Linked tasks box. The task is linked for you. Lists show an open-task count, in red when something is overdue.'),
+   q(3,'What appears on the Follow-ups page?','Lead and client follow-up dates, open task due dates, and Sent invoices that have a due date. They are grouped as Overdue, Today, Next 7 days and Later. "Log & reschedule" records what happened and sets the next date. The red number in the sidebar counts items due today or overdue.'),
+   q(3,'How do repeating tasks work?','Set Repeat to Daily, Weekly or Monthly. When you mark the task Done, the next occurrence is created automatically with the next due date.'),
+   q(3,'What do the markers on the calendar mean?','✅ with a struck-through bar: the task is done. ⚠️ with a red bar: the task is not done and its due date has passed. Orange: an open task. Blue: a session. Green: a follow-up. Red ₹: a payment due.'),
+   q(4,'When is an invoice shown as Overdue?','When its status is Sent and the due date is before today. The status is calculated, so it changes back to normal when you mark the invoice Paid.'),
+   q(4,'Which date counts for monthly revenue?','The Paid on date of an invoice. An invoice marked Paid without a date gets today\'s date.'),
+   q(5,'What is the difference between Numeric and Timeline roadmap items?','Numeric items have a target (plan) and a result (actual) per month, such as 2 outreach activities. Timeline items have a start month, an end month and a percent complete, such as writing a book. Click a month cell in the Roadmap to edit either kind.'),
+   q(5,'How do I log progress on the roadmap?','Use the Focus panel at the top of the Roadmap. Numeric items have + and − buttons for this month\'s actuals, and timeline items have a progress slider. Items behind plan or past their end date appear under "Needs attention".'),
+   q(6,'Where is my data stored?','In your browser as a working copy, and, once you connect a data folder, as one JSON file per kind of data in the folder\'s data subfolder. Nothing is sent over the internet.'),
+   q(6,'How do I move my data to another computer?','Copy the whole TF Brain folder, or the data folder, to the new machine (a OneDrive folder syncs it for you). Open index.html in Chrome or Edge and click "Connect data folder" and pick that folder. The newest data wins.'),
+   q(6,'Why does the app ask me to Reconnect the folder?','For safety, Chrome asks again for permission to write to the folder after you restart the browser. Click Reconnect and allow it. Until you do, changes are kept in the browser and copied to the folder once you reconnect.'),
+   q(6,'How often should I back up?','Once a week at least. Settings has Export JSON, and the dashboard warns you when the last backup is more than 7 days old. If you use a OneDrive data folder, OneDrive also keeps file history.'),
+   q(0,'Which keyboard shortcuts are available?','Press / to jump to search and Enter to search everywhere. Press Esc to close a window.'),
+   q(0,'Can I edit these FAQs?','Yes. Click Edit under any answer, or "+ Add FAQ" to write your own. They are saved in faqs.json in your data folder.')
+  ];
+  return a.map((x,i)=>Object.assign({id:uid(),created:new Date().toISOString(),order:i+1},x));
+}
+function faq(){
+  if(!db.settings.faqSeeded){db.faqs=faqSeed();db.settings.faqSeeded=true;save()}
+  const q=(window.faqQ||'').toLowerCase(),tp=window.faqTopic||'';
+  const topics=ENT.faqs.fields.find(f=>f.k==='topic').o;
+  const rows=db.faqs.filter(f=>(!tp||f.topic===tp)&&(!q||(f.question+' '+f.answer).toLowerCase().includes(q))).sort((a,b)=>(+a.order||0)-(+b.order||0));
+  const body=(topics.map(t=>({t,r:rows.filter(f=>f.topic===t)})).concat([{t:'',r:rows.filter(f=>!topics.includes(f.topic))}])).filter(g=>g.r.length)
+   .map(g=>`<div class="card" style="margin-bottom:14px"><h3>${esc(g.t||'Other')}</h3>${g.r.map(f=>`<details ${q?'open':''} style="padding:7px 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer;font-weight:600">${esc(f.question)}</summary>
+     <div style="margin:8px 0 6px 14px">${esc(f.answer).replace(/\n/g,'<br>')}</div><div style="margin-left:14px"><button class="s" onclick="edit('faqs','${f.id}')">Edit</button></div></details>`).join('')}</div>`).join('');
+  return `<div class="bar"><input placeholder="Search help..." value="${esc(window.faqQ||'')}" oninput="window.faqQ=this.value;renderKeep(this)">
+   <select onchange="window.faqTopic=this.value;render()"><option value="">All topics</option>${topics.map(t=>`<option ${t===tp?'selected':''}>${t}</option>`).join('')}</select><span style="flex:1"></span>
+   <button onclick="edit('faqs',null,{order:${db.faqs.length+1}})" class="p">+ Add FAQ</button></div>${body||'<div class="card mute">No matching questions.</div>'}`;
+}
+/* ============ TASK LINKS ============ */
+const LINK={leads:'lead',clients:'client',proposals:'proposal',sessions:'session'};
+const taskLinks=t=>[['leads',t.lead,'🎯'],['clients',t.client,'🤝'],['proposals',t.proposal,'📄'],['sessions',t.session,'🎓']].filter(x=>x[1]&&db[x[0]].some(r=>r.id===x[1]));
+const linkText=t=>taskLinks(t).map(x=>nameOf(x[0],x[1])).join(', ');
+const openTasks=(ent,id)=>LINK[ent]?db.tasks.filter(t=>t[LINK[ent]]===id&&t.status!=='Done'):[];
+function taskListHtml(ent,id){
+  const a=db.tasks.filter(t=>t[LINK[ent]]===id).sort((x,y)=>(x.status==='Done')-(y.status==='Done')||String(x.due||'9').localeCompare(String(y.due||'9')));
+  return a.map(t=>`<div style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" ${t.status==='Done'?'checked':''} onclick="modalToggle('${t.id}','${ent}','${id}')">
+   <a href="#" style="flex:1;color:inherit" class="${t.status==='Done'?'done':''}" onclick="openTaskFrom('${t.id}','${ent}','${id}');return false">${esc(t.title)}</a>
+   <small class="${t.due&&t.due<today()&&t.status!=='Done'?'':'mute'}" style="${t.due&&t.due<today()&&t.status!=='Done'?'color:var(--bad)':''}">${fmtD(t.due)}</small>${badge(t.priority)}</div>`).join('')||'<span class="mute">No tasks linked yet.</span>';
+}
+function modalToggle(tid,ent,id){toggleTask(tid);$('tasklist').innerHTML=taskListHtml(ent,id)}
+function keepParent(ent,id){const r=db[ent].find(x=>x.id===id);if(!r)return;
+  for(const f of ENT[ent].fields){const el=$('f_'+f.k);if(!el)continue;if(f.req&&!el.value)return;r[f.k]=f.t==='number'?(el.value===''?'':+el.value):el.value}save()}
+function addTaskFor(ent,id){
+  keepParent(ent,id);const r=db[ent].find(x=>x.id===id);const d={[LINK[ent]]:id,due:addDays(null,2)};
+  if(ent==='leads'&&r.clientId)d.client=r.clientId;
+  if(ent==='proposals'){if(r.lead)d.lead=r.lead;if(r.client)d.client=r.client}
+  if(ent==='sessions'&&r.client)d.client=r.client;
+  d.category=ent==='sessions'?'Delivery prep':'Sales';
+  edit('tasks',null,d);window.retTo={ent,id};
+}
+function openTaskFrom(tid,ent,id){keepParent(ent,id);edit('tasks',tid);window.retTo={ent,id}}
+/* ============ PROPOSALS ============ */
+const lines=t=>String(t||'').split('\n').map(x=>x.replace(/^\s*([-•*]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+function propLines(r){return lines(r.pricing).map(l=>{const p=l.split('|').map(x=>x.trim());const q=parseFloat(p[1])||1,rate=parseFloat(String(p[2]||'').replace(/,/g,''))||0;return{d:p[0],q,rate,amt:q*rate}})}
+function propTotals(r){const sub=propLines(r).reduce((s,x)=>s+x.amt,0),tax=sub*(+r.tax||0)/100;return{sub,tax,total:sub+tax}}
+function proposalFill(){
+  const set=(k,v)=>{const el=$('f_'+k);if(el&&!el.value&&v!=null&&v!=='')el.value=v};
+  const L=db.leads.find(x=>x.id===$('f_lead').value),C=db.clients.find(x=>x.id===$('f_client').value),P=db.programs.find(x=>x.id===$('f_program').value);
+  if(C){set('to',C.contact||C.name)}else if(L){set('to',L.name)}
+  if(L&&!$('f_client').value&&L.clientId)$('f_client').value=L.clientId;
+  if(L&&!$('f_program').value&&L.interest){$('f_program').value=L.interest;return proposalFill()}
+  if(P){set('title',P.name+' – Proposal'+((C||L)?' for '+(C?C.name:(L.org||L.name)):''));set('duration',P.duration);$('f_mode').value=P.mode||$('f_mode').value;set('audience',P.audience);set('agenda',P.outline);
+    set('pricing',P.price?P.name+' – facilitation fee | 1 | '+P.price:'')}
+  if(L)set('pax','');
+}
+function leadProposal(l){closeModal();edit('proposals',null,{lead:l.id,client:l.clientId||'',program:l.interest||'',to:l.name,title:'Proposal for '+(l.org||l.name)});proposalFill()}
+function dupProposal(r){const n=Object.assign({},r,{id:uid(),title:r.title+' (copy)',status:'Draft',date:today(),validUntil:addDays(null,30),created:new Date().toISOString()});db.proposals.push(n);save();closeModal();render();edit('proposals',n.id)}
+function proposalSession(r){const t=propTotals(r);closeModal();edit('sessions',null,{title:(db.programs.find(p=>p.id===r.program)||{}).name||r.title,client:r.client,program:r.program,mode:r.mode,venue:r.venue,pax:r.pax,fee:t.sub,status:'Planned'})}
+function previewProposal(r){
+  const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to preview.');return}
+  w.document.write(proposalDoc(r));w.document.close();
+}
+function proposalDoc(r){
+  const S=db.settings,T=propTotals(r),C=db.clients.find(x=>x.id===r.client),L=db.leads.find(x=>x.id===r.lead),P=db.programs.find(x=>x.id===r.program);
+  const forOrg=C?C.name:(L?(L.org||L.name):''),ul=t=>lines(t).length?'<ul>'+lines(t).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+  const sec=(h,b)=>b?`<h2>${h}</h2>${b}`:'';
+  const para=t=>String(t||'').trim()?String(t).split(/\n{2,}/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join(''):'';
+  const det=[['Program',P?P.name:''],['Duration',r.duration],['Mode',r.mode],['Venue / Platform',r.venue],['Participants',r.pax],['Target audience',r.audience]].filter(x=>x[1]);
+  const pl=propLines(r);
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(r.title)}</title><style>
+  body{font:14px/1.6 "Segoe UI",Arial,sans-serif;color:#1d2b22;max-width:780px;margin:0 auto;padding:30px}
+  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2e7d4f;padding-bottom:10px;margin-bottom:22px}
+  .hd b{font-size:26px;color:#1f5c39}.hd small{color:#555;text-align:right}
+  h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;color:#1f5c39;border-bottom:1px solid #dfe8e2;padding-bottom:3px;margin:22px 0 8px}
+  table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #e5ece7;text-align:left;vertical-align:top}th{background:#eef6f0;font-size:12px;text-transform:uppercase}
+  .r{text-align:right}.tot td{font-weight:700;border-top:2px solid #2e7d4f}.meta{color:#555}
+  .bar{position:sticky;top:0;background:#fff;padding:8px 0;margin-bottom:10px;text-align:right}.bar button{padding:8px 16px;background:#2e7d4f;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px}
+  .sig{margin-top:50px;display:flex;justify-content:space-between}.sig div{width:44%;border-top:1px solid #333;padding-top:4px}
+  @media print{.bar{display:none}body{padding:0}h2{break-after:avoid}tr,li{break-inside:avoid}}</style></head><body>
+  <div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div>
+  <div class="hd"><b>🌳 ${esc(S.org)}</b><small>Training · Coaching · Mentoring<br>${esc([S.website,S.email,S.phone].filter(Boolean).join(' · '))}</small></div>
+  <h1>${esc(r.title)}</h1>
+  <div class="meta">Prepared for: <b>${esc(r.to||'')}</b>${forOrg?', '+esc(forOrg):''}<br>Date: ${fmtD(r.date)}${r.validUntil?' &nbsp;|&nbsp; Valid until: '+fmtD(r.validUntil):''}</div>
+  ${sec('Understanding of your need',para(r.intro))}
+  ${sec('Objectives',ul(r.objectives))}
+  ${det.length?sec('Program at a glance','<table>'+det.map(x=>`<tr><th style="width:30%">${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('')+'</table>'):''}
+  ${sec('Agenda / modules',ul(r.agenda))}
+  ${sec('Methodology',para(r.method))}
+  ${sec('Expected outcomes',ul(r.outcomes))}
+  ${pl.length?sec('Investment','<table><tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>'+pl.map(x=>`<tr><td>${esc(x.d)}</td><td class="r">${x.q}</td><td class="r">${money(x.rate)}</td><td class="r">${money(x.amt)}</td></tr>`).join('')
+    +`<tr class="tot"><td colspan="3" class="r" style="font-weight:400">Subtotal</td><td class="r" style="font-weight:400">${money(T.sub)}</td></tr>`
+    +(+r.tax?`<tr><td colspan="3" class="r">GST / tax @ ${+r.tax}%</td><td class="r">${money(T.tax)}</td></tr>`:'')
+    +`<tr class="tot"><td colspan="3" class="r">Total</td><td class="r">${money(T.total)}</td></tr></table>`):''}
+  ${sec('Terms & conditions',ul(r.terms))}
+  <p style="margin-top:24px">We would be delighted to partner with ${esc(forOrg||'you')}. Please reach out for any clarifications.</p>
+  <div class="sig"><div>For ${esc(S.org)}${S.signatory?'<br><b>'+esc(S.signatory)+'</b>':''}</div><div>Accepted by (${esc(forOrg||'Client')})<br>Name, signature &amp; date</div></div>
+  </body></html>`;
+}
+window.addEventListener('hashchange',render);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('gs').focus()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')fsCheck();else if(fs.ready)fsFlush()});
+render();checkDue();setInterval(checkDue,30*60*1000);fsInit();
+</script>
+</body>
+</html>
