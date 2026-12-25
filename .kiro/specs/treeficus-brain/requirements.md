@@ -110,5 +110,19 @@ Source: `Book12.xlsx` "Plan" sheet, a month grid from Nov 2026 to Dec 2028 with 
 4. FAQs are editable: add, edit and delete entries, choose topic and display order. Seeding happens only once (`settings.faqSeeded`), so deleted FAQs do not come back.
 5. FAQs are stored as their own collection in `faqs.json`, included in global search, the data-folder sync and the exported backup.
 
+## Requirement 15: Anywhere access with cloud database (in progress)
+**User story:** As the owner, I want to use the app from my phone and any computer at `brain.treeficus.com`, with my data in a private cloud database.
+Decisions: Supabase (PostgreSQL, Google sign-in, storage) in the Mumbai region; Cloudflare Pages hosting from the GitHub repo `speedjar/TFBrain`; the app stays a single-file vanilla JS app; online use with a local cache (offline editing is not required, the phone has good network); a single user for the foreseeable future.
+1. **Database:** one table per collection with real foreign keys (see `supabase/migrations/0001_init.sql`). Roadmap is normalised into groups, items and per-month entries. Settings is one row per owner.
+2. **Security:** Row Level Security on every table. A row is visible only to its owner and only when the signed-in Google email is in `allowed_users`. Anonymous access is revoked. Public sign-ups are switched off after the first sign-in.
+3. **Login:** Google sign-in only. The app shows a sign-in screen when there is no session.
+4. **Sync:** the app keeps its in-memory `db` and writes changes to Supabase (debounced upserts and deletes), loads everything at sign-in, and refreshes when the tab regains focus. Dangling references are cleared before writing so foreign keys never fail.
+5. **Migration:** a one-time import of the existing JSON data (data folder or Export JSON) into Supabase. The local-folder mode remains as a fallback and for backup.
+6. **Phone:** installable PWA (manifest, icons from the Treeficus logo, service worker for the app shell) and mobile-friendly layouts and navigation.
+7. **Hosting:** Cloudflare Pages deploys on each push to `main`, served at `brain.treeficus.com`. The page holds only the public Supabase URL and anon key.
+8. **Backups:** the free Supabase plan has no automatic backups, so the app keeps Export JSON, and a scheduled export plus a keep-alive ping are added.
+9. **Attachments (later phase):** files on proposals, clients, sessions and leads in a private Supabase Storage bucket with an `attachments` table, upload, download and delete, and "save proposal PDF to record".
+10. **Privacy:** client data is held by Supabase in the Mumbai region and is reachable only by the owner's account.
+
 ## Out of scope (ideas for later)
 Participant lists and attendance, feedback form templates, automated email or WhatsApp sending, multi-user access, mobile app, invoice PDF layout, payment gateway integration.

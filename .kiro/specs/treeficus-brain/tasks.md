@@ -21,6 +21,17 @@ Status: all items below are implemented in `index.html`. Use this list as a map 
 - [x] 13. Backup tools: export and import JSON, leads CSV, erase all
 - [x] 14. Verification: syntax check, headless smoke tests
 
+## Cloud migration (Requirement 15)
+- [x] C1. Database schema and security rules: `supabase/migrations/0001_init.sql`, syntax-checked with a PostgreSQL parser
+- [x] C2. Account setup guide: `docs/SETUP-CLOUD.md`
+- [ ] C3. Owner action: create the Supabase project, run the migration, add the allowed email, set up Google sign-in
+- [x] C4. Storage adapter in `index.html`: Supabase client (vendored `vendor/supabase.js` v2.121.0), Google sign-in screen, allow-list check, load at sign-in, diff-and-upsert save, tab-focus refresh, sync badge and settings card. Tested against an in-memory fake of Supabase (14 checks). Not yet tested against the live project with a real Google login.
+- [ ] C5. One-time import of existing JSON data into Supabase
+- [ ] C6. PWA: manifest, icons from the Treeficus logo, service worker, mobile layout fixes
+- [ ] C7. Cloudflare Pages deploy and `brain.treeficus.com`
+- [ ] C8. Backup export schedule and keep-alive ping
+- [ ] C9. Attachments: private storage bucket, `attachments` table, upload and download UI, save proposal PDF to record
+
 ## Suggested next tasks
 - [ ] 15. Participant list and attendance per session
 - [ ] 16. Feedback form templates and score trends per program

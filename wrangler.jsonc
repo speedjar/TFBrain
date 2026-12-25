@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers Static Assets config for brain.treeficus.com
+  // The build command (set in the Cloudflare dashboard) copies the deployable files into ./public:
+  //   mkdir -p public && cp -r index.html vendor public/
+  // so docs, SQL and specs are never published.
+  "name": "treeficus-brain",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public"
+  }
+}

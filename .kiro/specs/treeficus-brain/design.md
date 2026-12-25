@@ -106,6 +106,31 @@ Startup (`fsInit`): read the directory handle from IndexedDB (`treeficus-brain` 
 `fsActivate`: if `meta.savedAt >= local _ts`, load from files (copying the current local data to `_prev`). Otherwise write local data to the folder. A parse failure sets `ready=false`, so nothing is overwritten.
 `fsCheck` runs when the tab becomes visible and reloads if the folder is newer (skipped while a modal is open).
 
+## 6a. Cloud architecture (planned, database part written)
+
+```
+ Phone / PC browser ──► https://brain.treeficus.com  (Cloudflare Pages, static index.html + PWA files)
+        │
+        └─ supabase-js (public URL + anon key) ──► Supabase (Mumbai)
+                                                    ├─ Auth: Google sign-in
+                                                    ├─ Postgres: 15 tables, RLS
+                                                    └─ Storage: private bucket (attachments phase)
+```
+
+**Mode switch:** `CLOUD` is true when the page is served over http(s) and `vendor/supabase.js` loaded. Opened from disk (`file://`) the app stays in local mode (localStorage plus optional data folder), so the old behaviour still works. In cloud mode `save()` only queues a cloud sync, and local storage is not used.
+
+**Sync layer (built, `index.html` section "CLOUD SYNC"):** the app loads all 15 tables after sign-in (paged 1000 rows at a time) and builds the in-memory `db`. `save()` waits 600 ms, then diffs the rows built from `db` against a snapshot of what the server holds and pushes only changes. Upserts run in dependency order and deletes in reverse order. `CSPEC` maps each app field to its column and type, `buildAll()` and `cloudFetch()` convert in each direction, and tab focus triggers a refresh unless a save is pending or a dialog is open. Sign-in uses Supabase OAuth with PKCE. After sign-in the app calls the `is_allowed_user()` function and shows an "not authorised" screen if the account is not on the list. The original description follows.
+
+**Sync layer (design):** a storage adapter keeps the in-memory `db` and replaces the localStorage and folder writes in `save()` with a diff against the last synced snapshot, then upserts changed rows and deletes removed rows, in dependency order (programs, clients, leads, proposals, sessions, invoices, tasks, then the rest). Before writing, any reference to a record that no longer exists is set to null. Values are coerced by column type (empty string to NULL for date and numeric columns, NULL back to an empty string on read).
+
+**Field to column mapping:** snake_case of the app field with these exceptions: `proposals.to` is `addressed_to`, `expenses.desc` is `description`, `sessions.start/end` are `start_time/end_time`, `faqs.order` is `sort_order`, `activities.date` is `occurred_at`, `activities.text` is `content`, and `activities.ref` splits into `ref_type` and `ref_id`. Reference fields get an `_id` suffix (`leads.interest` becomes `interest_id`, `leads.clientId` becomes `client_id`).
+
+**Roadmap mapping:** `db.roadmap.groups[]` is `roadmap_groups`, each group's `items[]` is `roadmap_items` (with `position`), and the `plan` and `actual` maps become `roadmap_entries` rows keyed by (item, month). `roadmap.start` and `roadmap.months` live in `settings`.
+
+**Security model:** `owner_id` defaults to `auth.uid()`. The policy `owner_only` requires `owner_id = auth.uid()` and `is_allowed_user()`, a security-definer function that checks the JWT email against `allowed_users`. The anon key alone cannot read any data.
+
+**Files:** `supabase/migrations/0001_init.sql` (schema), `docs/SETUP-CLOUD.md` (account setup steps).
+
 ## 7. UI design
 - **Look:** green brand (`--pri #2e7d4f`, `--pri2 #1f5c39`), cards with soft borders, rounded corners (8-14 px), system font. Dark theme via `body.dark` variable overrides.
 - **Layout:** 220 px dark-green sidebar (hidden under 800 px), sticky top bar, content cards. Modals scroll, max 640 px (780 px for the roadmap item editor).
