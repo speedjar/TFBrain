@@ -26,7 +26,8 @@ Status: all items below are implemented in `index.html`. Use this list as a map 
 - [x] C2. Account setup guide: `docs/SETUP-CLOUD.md`
 - [ ] C3. Owner action: create the Supabase project, run the migration, add the allowed email, set up Google sign-in
 - [x] C4. Storage adapter in `index.html`: Supabase client (vendored `vendor/supabase.js` v2.121.0), Google sign-in screen, allow-list check, load at sign-in, diff-and-upsert save, tab-focus refresh, sync badge and settings card. Tested against an in-memory fake of Supabase (14 checks). Not yet tested against the live project with a real Google login.
-- [ ] C5. One-time import of existing JSON data into Supabase
+- [x] C5a. "Import from data folder" in Settings: reads the per-collection JSON files, shows counts, downloads a safety backup, replaces the data and syncs. Tested with the real local data against the fake Supabase.
+- [ ] C5b. Owner action: run the import once after signing in, then verify counts in the app and in the Supabase Table Editor
 - [ ] C6. PWA: manifest, icons from the Treeficus logo, service worker, mobile layout fixes
 - [x] C7a. GitHub Pages workflow written (`.github/workflows/pages.yml`) and setup steps in `docs/SETUP-CLOUD.md` section C
 - [ ] C7b. Owner actions: make the repo public, enable Pages (Source: GitHub Actions), add the `brain` CNAME in Hostinger, set the custom domain and Enforce HTTPS, add the Supabase and Google redirect entries

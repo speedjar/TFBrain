@@ -93,7 +93,18 @@ python -m http.server 8080 --bind 127.0.0.1
 
 Then open http://localhost:8080 in Chrome. This needs `http://localhost:8080` in both the Google "Authorized JavaScript origins" and the Supabase "Redirect URLs" (steps B3 and B5). Opening `index.html` directly from the folder still gives the old local mode.
 
-To move existing data: open the old local copy (double-click `index.html`), Settings, **Export JSON**. Then open the cloud copy, Settings, **Import JSON**, and pick the file. This replaces the cloud data with the file, so do it once.
+### Moving your existing data into the cloud (one time)
+
+Your local data lives in the `TF Brain\data` folder (one JSON file per kind of data). To load it into Supabase:
+1. Open the cloud copy (http://localhost:8080 or https://brain.treeficus.com) and sign in with Google.
+2. Go to **Settings > Backup & data > Import from data folder**.
+3. In the folder picker choose the **`data`** folder itself (the one containing `leads.json`, `clients.json` and so on) and confirm. The browser may ask to allow access to the files.
+4. The app shows what it found (for example "31 leads, 2 clients, 23 tasks..."), downloads a safety backup of whatever is in the cloud now, replaces the cloud data with the folder contents, and syncs.
+5. Check the counts on the dashboard, then in Supabase **Table Editor** (for example `leads` should show your rows).
+
+This replaces everything in the cloud database, so do it once. The local `data` folder is not changed. Keep it as a backup.
+
+Alternative: in the old local copy use **Export JSON**, then in the cloud copy use **Import JSON**.
 
 ## Checks after setup
 - In Supabase **Table Editor** you should see 15 tables (`leads`, `clients`, `tasks` and so on) with a lock icon (RLS enabled).

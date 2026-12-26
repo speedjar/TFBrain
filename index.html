@@ -428,6 +428,7 @@ function settings(){
   ${fsSettingsHtml()}
   <div class="card"><h3>Backup & data</h3><p class="mute">Data lives in this browser (localStorage). Export a JSON backup weekly and keep it in Google Drive/OneDrive. Last backup: ${s.lastBackup?new Date(s.lastBackup).toLocaleString():'never'}.</p>
    <div class="acts"><button class="p" onclick="exportData()">⬇ Export JSON</button><button onclick="$('imp').click()">⬆ Import JSON</button><input type="file" id="imp" accept=".json" hidden onchange="importData(this)">
+   <button onclick="$('impf').click()">📁 Import from data folder</button><input type="file" id="impf" webkitdirectory multiple hidden onchange="importFolder(this)">
    <button onclick="exportCSV()">Export leads CSV</button></div>
    <div class="acts"><button onclick="loadSample()">Load sample data</button><button class="d" onclick="wipe()">Erase everything</button></div></div></div>`;
 }
@@ -435,6 +436,20 @@ function saveSettings(){const s=db.settings;s.org=$('s_org').value;s.currency=$(
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function exportData(){db.settings.lastBackup=new Date().toISOString();save();download('treeficus-brain-'+today()+'.json',JSON.stringify(db,null,2),'application/json');render()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!confirm('This replaces ALL current data. Continue?'))return;db=Object.assign(blank(),d);db.settings=Object.assign(blank().settings,d.settings||{});save();render();toast('Imported')}catch(e){alert('Invalid file')}};r.readAsText(f)}
+/* Import the one-JSON-per-collection "data" folder (see Data folder section). Replaces current data. */
+function importFolder(inp){
+  const files=[...inp.files],names=['leads','clients','programs','sessions','proposals','tasks','invoices','expenses','notes','faqs','activities','roadmap','settings'];
+  const by={};files.forEach(f=>{const m=/^(.+)\.json$/i.exec(f.name);if(m&&names.includes(m[1])&&!by[m[1]])by[m[1]]=f});
+  if(!Object.keys(by).length){alert('No Treeficus data files found. Pick the folder named "data" (it contains leads.json, clients.json and so on).');inp.value='';return}
+  Promise.all(Object.entries(by).map(([n,f])=>f.text().then(t=>[n,JSON.parse(t)]))).then(pairs=>{
+    const d={};for(const [n,j] of pairs)d[n]=(n==='roadmap'||n==='settings')?j.data:(j.records||[]);
+    const counts=names.filter(n=>Array.isArray(d[n])&&d[n].length).map(n=>d[n].length+' '+n).join(', ')||'no records';
+    if(!confirm('Import from folder: '+counts+'.\n\nThis REPLACES all current data'+(CLOUD?' in the cloud database':'')+'. Continue?'))return;
+    if(COLL.some(c=>db[c]&&db[c].length))download('backup-before-import-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+    db=Object.assign(blank(),d);db.settings=Object.assign(blank().settings,d.settings||{});
+    save();render();toast('Imported '+counts);
+  }).catch(e=>alert('Could not read the files: '+e.message)).finally(()=>{inp.value=''});
+}
 function exportCSV(){const c=['name','org','type','email','phone','source','stage','value','nextFollowUp'];
   download('leads-'+today()+'.csv',[c.join(',')].concat(db.leads.map(l=>c.map(k=>'"'+String(l[k]??'').replace(/"/g,'""')+'"').join(','))).join('\n'),'text/csv')}
 function wipe(){if(confirm('Erase ALL data? Export a backup first!')&&confirm('Really erase everything?')){db=blank();save();render()}}
@@ -983,7 +998,7 @@ function cloudSettingsHtml(){
   return `<div class="card"><h3>☁ Cloud database</h3>
    <p>Signed in as <b>${esc(cloud.user?cloud.user.email:'')}</b><br>Status: ${cloud.state==='saved'?'✅ in sync':cloud.state==='error'?'⚠ '+esc(cloud.err):'⏳ saving'}<br><small class="mute">Stored in Supabase (Mumbai), private to your account.</small></p>
    <div class="acts"><button class="p" onclick="cloudFlush().then(()=>toast('Synced'))">Sync now</button><button onclick="cloudReload()">Reload from cloud</button><button onclick="cloudSignOut()">Sign out</button></div>
-   <p class="mute" style="margin-top:10px">Import JSON below replaces everything in the cloud database. Export JSON makes a backup you can keep.</p></div>`;
+   <p class="mute" style="margin-top:10px">Import JSON and Import from data folder (below) replace everything in the cloud database. A backup of the current data is downloaded first.</p></div>`;
 }
 /* ============ TASK LINKS ============ */
 const LINK={leads:'lead',clients:'client',proposals:'proposal',sessions:'session'};
