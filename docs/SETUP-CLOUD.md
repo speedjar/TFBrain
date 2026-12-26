@@ -48,7 +48,30 @@ Do not share any password, the Google client secret or the Supabase **service_ro
    - Redirect URLs: add **`https://brain.treeficus.com/**`** and **`http://localhost:8080/**`**. Use the `/**` form. The app asks for the address with a trailing slash, and without a match Supabase falls back to the Site URL (symptom: after Google sign-in the browser says it cannot find brain.treeficus.com).
 6. After your **first successful sign-in**, go to **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up". Even without this, the database rules reject any account not in `allowed_users`.
 
-## C. Cloudflare Pages and the domain (do this when I tell you the app is ready)
+## C. GitHub Pages and the domain (chosen route)
+
+Registrar: Spaceship (nothing to change there). DNS and the existing website: Hostinger. The app page is served by GitHub Pages. Only the `brain` record is added in Hostinger.
+
+1. **Make the repo public:** GitHub, repo `speedjar/TFBrain`, **Settings > General > Danger Zone > Change visibility > Public**. GitHub Pages on a free account needs a public repo. The repo holds code, specs and SQL, no client data.
+2. **Turn on Pages:** repo **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+3. **Run the first deploy:** push to `main` (or **Actions > Deploy to GitHub Pages > Run workflow**). Wait for the green tick. The site is then reachable at `https://speedjar.github.io/TFBrain/`, which is only a check and will not sign in correctly until the custom domain is set.
+4. **Add the DNS record in Hostinger:** hPanel > **Domains > treeficus.com > DNS / Nameservers > DNS records > Add record**
+   - Type: `CNAME`
+   - Name: `brain`
+   - Target: `speedjar.github.io`
+   - TTL: default
+5. **Set the custom domain in GitHub:** repo **Settings > Pages > Custom domain** = `brain.treeficus.com`, Save. Wait for the "DNS check successful" message (can take a few minutes up to an hour), then tick **Enforce HTTPS**.
+6. Open `https://brain.treeficus.com`, click **Continue with Google**. Make sure `https://brain.treeficus.com/**` is in the Supabase Redirect URLs and `https://brain.treeficus.com` is in the Google Authorized JavaScript origins (steps B3 and B5).
+
+Do not delete or edit any other record at Hostinger. The existing `www` and root records, and any email (MX) records, stay as they are.
+
+### Alternative: Cloudflare Workers (not used)
+`wrangler.jsonc` is kept in the repo in case Cloudflare is used later. A Cloudflare custom domain needs the whole `treeficus.com` DNS to be managed by Cloudflare, so it was not chosen.
+
+### Alternative: Netlify (not used)
+Works with the same single CNAME at Hostinger. The free plan has a monthly credit limit, and each deploy uses credits.
+
+## C (old). Cloudflare Pages and the domain
 
 1. Go to https://dash.cloudflare.com and sign up.
 2. Cloudflare has merged Pages into Workers. Open **Workers & Pages > Create application > From Git repository > Connect GitHub**, and pick the `speedjar/TFBrain` repo.

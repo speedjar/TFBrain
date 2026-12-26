@@ -28,7 +28,8 @@ Status: all items below are implemented in `index.html`. Use this list as a map 
 - [x] C4. Storage adapter in `index.html`: Supabase client (vendored `vendor/supabase.js` v2.121.0), Google sign-in screen, allow-list check, load at sign-in, diff-and-upsert save, tab-focus refresh, sync badge and settings card. Tested against an in-memory fake of Supabase (14 checks). Not yet tested against the live project with a real Google login.
 - [ ] C5. One-time import of existing JSON data into Supabase
 - [ ] C6. PWA: manifest, icons from the Treeficus logo, service worker, mobile layout fixes
-- [ ] C7. Cloudflare Pages deploy and `brain.treeficus.com`
+- [x] C7a. GitHub Pages workflow written (`.github/workflows/pages.yml`) and setup steps in `docs/SETUP-CLOUD.md` section C
+- [ ] C7b. Owner actions: make the repo public, enable Pages (Source: GitHub Actions), add the `brain` CNAME in Hostinger, set the custom domain and Enforce HTTPS, add the Supabase and Google redirect entries
 - [ ] C8. Backup export schedule and keep-alive ping
 - [ ] C9. Attachments: private storage bucket, `attachments` table, upload and download UI, save proposal PDF to record
 
