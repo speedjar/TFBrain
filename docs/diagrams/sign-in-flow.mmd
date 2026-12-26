@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor You as You (phone or PC)
+  participant HG as Hostinger DNS
+  participant GP as GitHub Pages
+  participant G as Google sign-in
+  participant SB as Supabase (database)
+
+  You->>HG: Open brain.treeficus.com. Where is it?
+  HG-->>You: At GitHub Pages (the CNAME record)
+  You->>GP: Give me the app
+  GP-->>You: index.html and the Supabase library (no data inside)
+  You->>G: Continue with Google
+  G-->>You: Signed in as you
+  You->>SB: Here is my login, is this account allowed?
+  SB-->>You: Yes (your email is on the allow-list)
+  You->>SB: Load my leads, clients, tasks, roadmap
+  SB-->>You: Your data (only your account can read it)
+  Note over You,SB: Every edit is saved to Supabase a moment later
+  Note over You,GP: The page is public but holds no data. The data stays behind Supabase login.

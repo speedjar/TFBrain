@@ -1,0 +1,40 @@
+flowchart TB
+  subgraph YOU["You"]
+    DEV["This PC with Kiro<br/>(where the code is written)"]
+    USE["Phone or PC browser<br/>(daily use)"]
+  end
+
+  subgraph DOMAIN["treeficus.com: the name"]
+    SS["Spaceship<br/>REGISTRAR<br/>owns the name, nothing to change"]
+    HGDNS["Hostinger DNS<br/>the address book<br/>add ONE record: brain"]
+    HGWEB["Hostinger Hosting<br/>your existing website<br/>www.treeficus.com, unchanged"]
+  end
+
+  subgraph CODE["Code and web hosting (free)"]
+    GH["GitHub repo<br/>speedjar/TFBrain<br/>stores the code"]
+    GP["GitHub Pages<br/>serves the app page<br/>brain.treeficus.com"]
+  end
+
+  subgraph BACKEND["Backend (free)"]
+    SB["Supabase, Mumbai<br/>database, login rules,<br/>your business data"]
+    GOOG["Google sign-in<br/>proves it is you"]
+  end
+
+  SS -- "nameservers point to" --> HGDNS
+  HGDNS --- HGWEB
+
+  DEV -- "git push" --> GH
+  GH -- "publishes automatically" --> GP
+
+  USE -- "1. where is brain.treeficus.com?" --> HGDNS
+  HGDNS -- "2. it is at GitHub Pages (CNAME)" --> GP
+  GP -- "3. sends the app page" --> USE
+  USE -- "4. Continue with Google" --> GOOG
+  USE -- "5. reads and saves data after login" --> SB
+  GOOG -. "login confirmed to" .-> SB
+
+  CF["Cloudflare<br/>NOT NEEDED if GitHub Pages is used"]:::unused
+  NET["Netlify<br/>ALTERNATIVE to GitHub Pages"]:::unused
+  WS["Google Workspace<br/>NOT involved<br/>(only a Google account is used to sign in)"]:::unused
+
+  classDef unused fill:#eeeeee,stroke:#999999,color:#666666,stroke-dasharray: 4 3;
