@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Publishes only index.html and vendor/ at https://brain.treeficus.com
+# Publishes only index.html, network.html and vendor/ at https://brain.treeficus.com
 # (docs, SQL and specs are never published by this workflow).
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p public
-          cp index.html public/
+          cp index.html network.html public/
           cp -r vendor public/
           touch public/.nojekyll
 

@@ -1,3 +1,8 @@
 # Private business data (clients, leads, invoices). Never commit.
 data/
 *.bak
+
+# LinkedIn exports (personal data of third parties). Never commit.
+Connections*.csv
+*LinkedIn*Export*.zip
+Basic_LinkedInDataExport*.zip

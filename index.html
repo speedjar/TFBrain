@@ -323,7 +323,7 @@ const NAV=[['dashboard','🏠','Dashboard'],['followups','⏰','Follow-ups'],['l
 function render(){
   const r=(location.hash.slice(1)||'dashboard').split('/');const v=r[0];
   const dc=dueCount();
-  $('side').innerHTML=`<h1>🌳 ${esc(db.settings.org)} Brain</h1><small>Training · Coaching · Mentoring</small>`+NAV.map(([k,i,l])=>`<a href="#${k}" class="${v===k?'on':''}">${i} ${l}${k==='followups'&&dc?`<span class="cnt">${dc}</span>`:''}</a>`).join('')+`<div class="fsb" id="fsbadge">${fsBadgeInner()}</div>`;
+  $('side').innerHTML=`<h1>🌳 ${esc(db.settings.org)} Brain</h1><small>Training · Coaching · Mentoring</small>`+NAV.map(([k,i,l])=>`<a href="#${k}" class="${v===k?'on':''}">${i} ${l}${k==='followups'&&dc?`<span class="cnt">${dc}</span>`:''}</a>`).join('')+`<a href="network.html">🛰 Network Radar ↗</a><div class="fsb" id="fsbadge">${fsBadgeInner()}</div>`;
   document.body.classList.toggle('dark',db.settings.theme==='dark');
   const T=(NAV.find(n=>n[0]===v)||[0,0,'Search'])[2];$('title').textContent=T;document.title=T+' · Treeficus Brain';
   const fn={dashboard,followups,leads,clients:()=>listView('clients'),proposals:()=>listView('proposals'),sessions:sessionsView,calendar,roadmap,tasks:tasksView,programs:()=>listView('programs'),finance,notes:()=>listView('notes'),faq,settings,search}[v]||dashboard;

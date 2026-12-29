@@ -131,6 +131,30 @@ Startup (`fsInit`): read the directory handle from IndexedDB (`treeficus-brain` 
 
 **Files:** `supabase/migrations/0001_init.sql` (schema), `docs/SETUP-CLOUD.md` (account setup steps).
 
+## 6b. Network Radar (`network.html`)
+
+Separate single file, no dependencies, no network calls. Published by the same Pages workflow (`cp index.html network.html public/`). Navigation: `index.html` sidebar has a plain link to `network.html`; `network.html` header has `href="index.html"` ("← Treeficus Brain").
+
+```
+network.html
+├─ Parsing      parseCSV, importCSV, xlsx reader (unzip via DecompressionStream, xlsxRows, importXlsx), importRows (header detection, column aliases)
+├─ State        S = {contacts (raw), over (edits by key)}, C = scored contacts, ST = UI state
+├─ Scoring      W (weights), RX (keyword regexes), build() -> score(c)
+├─ Stats        stats(): counts, year histogram, entropy, tiers, gems
+├─ Views        overview, leads (+relist), accounts, mapView/drawMap, method
+├─ Drawer       openC, saveC, star, MSG templates
+└─ Export       exportLeads (CSV), loadDemo
+```
+Data flow: CSV text -> raw contacts -> `build()` merges user edits (`S.over[key]`) and counts connections per normalised company (`coKey`) -> `score()` fills `p{ld,coach,partner,acad}`, `score`, `tier`, `conf`, `level`, `func`, `orgType`, `why[]`.
+
+Scoring (see Requirement 16.3): `z = b + sum(w*f)`, `p = 1/(1+exp(-z))`. Weights live in the `W` object and are shown on the Method tab, so changing one place changes both the maths and the documentation. Features come from regexes over the lower-cased Position and Company (`RX`). "Machine learning" is stripped before the L&D test. Partner-style words ("HR business partner") are stripped before the C-suite test. Overall = 0.7 x max(p) + 0.3 x (1 - prod(1 - p)).
+
+Map: greedy spiral circle packing (`pack`) twice, once for dots inside a group and once for the group bubbles. Capped at 70 groups.
+
+Storage: `localStorage['tf_network_v1'] = {contacts, over, file, at, demo}`. It is independent of the Brain database and is never synced to Supabase. Edits are keyed by profile URL (or name plus row for files without URLs).
+
+Limits: English keyword matching; weights untrained; no link to Brain records yet (CSV export only); localStorage quota applies (about 5 MB, enough for tens of thousands of rows).
+
 ## 7. UI design
 - **Look:** green brand (`--pri #2e7d4f`, `--pri2 #1f5c39`), cards with soft borders, rounded corners (8-14 px), system font. Dark theme via `body.dark` variable overrides.
 - **Layout:** 220 px dark-green sidebar (hidden under 800 px), sticky top bar, content cards. Modals scroll, max 640 px (780 px for the roadmap item editor).

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network Radar · Treeficus Brain</title>
+<style>
+:root{--ink:#17251f;--mute:#667770;--line:#e1e8e3;--bg:#f4f7f5;--card:#fff;--pri:#2e7d4f;--pri2:#1f5c39;--soft:#e4f2ea;--amber:#b7791f;--red:#c0392b;--blue:#2a6fa8;--violet:#7b5ea7;--shadow:0 8px 26px rgba(20,45,32,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--pri);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.top{background:var(--pri2);color:#fff;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top a{color:#fff}.top .back{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:8px;font-weight:700}
+.top h1{font-size:17px;margin:0;letter-spacing:-.02em}.top .sp{flex:1}
+.wrap{max-width:1360px;margin:auto;padding:22px 24px 60px}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--pri2);border-radius:9px;padding:8px 13px;font-weight:700;cursor:pointer}
+button:hover{border-color:var(--pri)}button.p{background:var(--pri);border-color:var(--pri);color:#fff}button.s{padding:4px 9px;font-size:12px}
+.top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}.top button.p{background:#fff;color:var(--pri2)}
+input,select,textarea{font:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--ink)}
+textarea{width:100%;min-height:70px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto}
+.tab{border:0;background:none;border-radius:0;padding:11px 16px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--pri);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.card h3{margin:0 0 4px;font-size:15px}.sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .n{font-size:26px;font-weight:800;letter-spacing:-.04em}.kpi .l{color:var(--mute);font-size:12px}.kpi .d{font-size:11px;color:var(--pri);font-weight:700}
+.barrow{display:grid;grid-template-columns:150px 1fr 38px;gap:9px;align-items:center;margin:7px 0;font-size:12px}
+.barrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:9px;background:#edf1ee;border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--pri);border-radius:9px}
+.years{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.years div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mute);min-width:0}
+.years i{display:block;width:100%;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:9px 10px;background:#f7f9f8;position:sticky;top:0;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover{background:#f5faf7}
+.tw{max-height:640px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pill{display:inline-block;min-width:38px;text-align:center;padding:3px 8px;border-radius:20px;font-weight:800;font-size:12px;color:#fff}
+.tA{background:#1f8a4c}.tB{background:#6aa84f}.tC{background:#d9a441}.tD{background:#9aa6a0}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#eef3ef;color:#355445;margin:1px 3px 1px 0;white-space:nowrap}
+.mini{display:flex;gap:3px;align-items:flex-end;height:20px}.mini i{display:block;width:8px;border-radius:2px 2px 0 0;min-height:2px}
+.mute{color:var(--mute)}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.drop{border:2px dashed #b9cfc1;border-radius:18px;padding:46px 20px;text-align:center;background:#fff}
+.drop.over{background:var(--soft);border-color:var(--pri)}
+.drop h2{margin:0 0 6px;letter-spacing:-.03em}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:440px;max-width:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.12);z-index:30;overflow:auto;padding:20px;display:none}
+.drawer.on{display:block}
+.drawer h2{margin:0 0 2px;font-size:20px;letter-spacing:-.03em}
+.sec{border-top:1px solid var(--line);padding:12px 0}.sec label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:800;margin-bottom:5px}
+.fit{display:grid;grid-template-columns:150px 1fr 36px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+ul.why{margin:4px 0 0;padding-left:18px;font-size:12px}ul.why li{margin:2px 0}
+.msg{background:#f6f9f7;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap}
+.note{background:#f7f8f7;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#55655d;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17251f;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;display:none}
+svg text{font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.g6{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px 12px}.barrow{grid-template-columns:110px 1fr 34px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="index.html" title="Back to Treeficus Brain">← Treeficus Brain</a>
+  <h1>🛰 Network Radar</h1><span id="fileInfo" style="font-size:12px;opacity:.85"></span><span class="sp"></span>
+  <button onclick="$('file').click()">📂 Load connections (.xlsx / .csv)</button>
+  <button onclick="exportLeads()" id="btnExp">⬇ Export shortlist</button>
+  <button onclick="clearAll()" id="btnClr">🗑 Forget data</button>
+  <input type="file" id="file" accept=".xlsx,.csv,text/csv,text/plain" hidden>
+</div>
+<div class="wrap" id="app"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   Network Radar: LinkedIn connections analysis for Treeficus Brain
+   Everything runs in this browser tab. The CSV is never uploaded.
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='tf_network_v1';
+const OFFERS=[['ld','Corporate training & leadership','#2e7d4f'],['coach','Executive coaching & mentoring','#7b5ea7'],['partner','Training partnerships / freelance','#c7791f'],['acad','Academic & institutional','#2a6fa8']];
+const STATUSES=['New','Shortlisted','Contacted','Replied','Meeting','Won','Not relevant'];
+let S={contacts:[],over:{},file:'',at:'',demo:false};   // raw contacts + user edits (keyed by contact key)
+let C=[];                                                  // scored contacts
+let ST={tab:'overview',q:'',offer:'all',tier:'all',status:'all',func:'all',min:0,enrich:false,star:false,company:'',sort:'score',limit:100,group:'company',minGroup:2,sel:null};
+
+/* ---------------- toast ---------------- */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2800)}
+
+/* ---------------- CSV parsing ---------------- */
+function parseCSV(t,d){
+  if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x.trim()!==''))rows.push(row);return rows}
+const hk=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+function pd(s){s=String(s??'').trim();if(!s)return '';
+  if(/^\d{5}(\.\d+)?$/.test(s)){const e=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return e.getUTCFullYear()+'-'+String(e.getUTCMonth()+1).padStart(2,'0')+'-'+String(e.getUTCDate()).padStart(2,'0')}   // Excel serial date
+  let d=new Date(s);
+  if(isNaN(d)){const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(!m)return '';d=new Date(+m[3],+m[2]-1,+m[1])}
+  if(isNaN(d))return '';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function safeUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''}
+function importCSV(text,fname){
+  const first=text.split(/\r?\n/).find(l=>/first ?name|url|position|company|connected/i.test(l))||'';
+  const d=[',',';','\t'].map(x=>[x,(first.split(x).length-1)]).sort((a,b)=>b[1]-a[1])[0][0];
+  return importRows(parseCSV(text,d),fname)}
+const HDR=/^(first ?name|last ?name|name|full ?name|url|profile ?url|company|position|title|connected ?on|email ?address|email)$/i;
+function importRows(rows,fname){
+  const hi=rows.findIndex(r=>r.filter(c=>/^(first ?name|last ?name|name|full ?name|url|profile ?url|company|position|title|connected ?on|email ?address|email)$/i.test(c.trim())).length>=2);
+  if(hi<0){toast('Could not find a header row. Use the connections file (.xlsx or .csv) with First Name, Last Name, URL, Company, Position, Connected On columns.');return false}
+  const h=rows[hi].map(hk);const ix=(...n)=>h.findIndex(x=>n.includes(x));
+  const iF=ix('firstname'),iL=ix('lastname'),iN=ix('name','fullname'),iU=ix('url','profileurl','linkedinurl','linkedin'),iE=ix('emailaddress','email'),
+        iC=ix('company','organization','organisation','employer'),iP=ix('position','title','jobtitle','headline'),iD=ix('connectedon','connected','connecteddate','date');
+  const g=(r,i)=>i>=0&&r[i]!==undefined&&r[i]!==null?String(r[i]).trim():'';
+  const out=[],seen=new Set();
+  rows.slice(hi+1).forEach((r,n)=>{
+    const name=(iN>=0?g(r,iN):(g(r,iF)+' '+g(r,iL))).trim();if(!name&&!g(r,iU))return;
+    const url=safeUrl(g(r,iU)),key=(url?url.toLowerCase().replace(/\/+$/,''):name.toLowerCase()+'|'+n);
+    if(seen.has(key))return;seen.add(key);
+    out.push({key,name:name||'(no name)',url,email:g(r,iE),company:g(r,iC),position:g(r,iP),connected:pd(g(r,iD))})});
+  if(!out.length){toast('No contacts found in that file.');return false}
+  S={contacts:out,over:{},file:fname,at:new Date().toISOString(),demo:false};
+  persist();build();ST.tab='overview';render();
+  toast(out.length+' connections loaded'+(out.some(c=>c.position||c.company)?'':'. No Company/Position columns found, so lead scores will be low-confidence.'));return true}
+
+/* ---------------- persistence ---------------- */
+function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Browser storage is full. Your edits will not survive a reload.')}}
+function restore(){try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.contacts&&s.contacts.length)S=s}catch(e){}}
+function clearAll(){if(!S.contacts.length||!confirm('Remove the loaded connections and all your edits from this browser?'))return;S={contacts:[],over:{},file:'',at:'',demo:false};localStorage.removeItem(LS);build();closeDrawer();render()}
+
+/* =====================================================================
+   SCORING MODEL
+   Each of the four offerings gets a logistic score
+        p = 1 / (1 + exp(-z)),   z = bias + sum(weight_i * feature_i)
+   Features are in [0,1]. The weights are hand-set priors (see Method tab)
+   because there are no won/lost labels yet. The overall score blends the
+   best single fit (70%) with a noisy-OR across all four fits (30%).
+   ===================================================================== */
+const W={
+ ld:     {b:-5.0, role:3.6, auth:1.8, corp:1.0, acc:0.8, warm:0.6, reach:0.4, peerOnly:-0.9, student:-3},
+ coach:  {b:-5.0, auth:3.5, hrld:1.3, coachT:1.0, corp:0.9, acc:0.7, warm:0.6, reach:0.4, acadOnly:-0.8, student:-3},
+ partner:{b:-5.0, peer:3.8, ld:1.2, auth:0.9, self:0.8, acc:0.5, warm:0.5, reach:0.4, student:-3},
+ acad:   {b:-5.0, acad:4.0, acadAuth:1.4, place:0.7, acc:0.4, warm:0.6, reach:0.4, student:-2.5}};
+const RX={
+ student:/\b(student|intern|trainee|fresher|undergraduate|aspiring|seeking|looking for|open to work|job seeker)\b/,
+ csuite:/\b(ceo|cto|cfo|coo|cio|cmo|chro|clo|cxo|chief|founder|co-?founder|owner|proprietor|president|managing (director|partner)|md|chairman|chairperson|partner)\b/,
+ vp:/\b(vp|svp|evp|avp|vice president|head|director|general manager|gm|dean|registrar|vice[- ]chancellor|provost|principal)\b/,
+ mgr:/\b(manager|lead|supervisor|professor|associate professor|hod|coordinator|scrum master|agile coach|delivery manager)\b/,
+ senior:/\b(senior|sr|staff|architect|consultant|assistant professor|lecturer|specialist)\b/,
+ ld:/(learning|training|trainer|l ?& ?d|talent development|organi[sz]ation(al)? development|\bod\b|capability|upskill|leadership development|people development|corporate academy|facilitator|instructional|enablement)/,
+ hr:/(human resources|\bhr\b|hrbp|hrd|hrm|people (partner|operations|ops|team|&|and culture|experience)|talent|recruit|culture|employee (experience|engagement)|workforce|chro|chief people|compensation)/,
+ coachT:/(coach|mentor|counsel+or|psycholog|therapist|transformation|change management|leadership|executive development)/,
+ peer:/(trainer|coach|speaker|consultant|consulting|facilitator|author|advis[eo]r|freelanc|independent|self[- ]employed|mentor|keynote|scrum|agile|itil|six sigma)/,
+ acadRole:/(professor|lecturer|dean|faculty|\bhod\b|head of department|principal|registrar|chancellor|provost|academic|researcher|research scholar|\bphd\b|teacher|teaching|education|school|campus|alumni)/,
+ place:/(placement|\btpo\b|career (services|development|cell)|corporate relations|industry (relations|interface)|outreach)/,
+ acadOrg:/(universit|college|school of|\bschool\b|institute|\biit\b|\biim\b|\bnit\b|\biiit\b|academy|polytechnic|b-school|business school|\bbits\b|\bmit\b)/,
+ free:/(freelanc|self[- ]employed|independent|own (practice|business))/,
+ selfEmp:/(freelanc|self[- ]employed|independent|own (practice|business)|founder|proprietor|owner)/,
+ partnerWords:/\b(hr|business|people|talent|channel|alliance|strategic|technology|delivery|account) partner(s|ship)?\b|product owner|scrum master/g,
+ generic:/^(self[- ]?employed|freelance[r]?|independent|confidential|n\/?a|none|-+|unemployed|retired|student|stealth.*|looking.*|private|various.*)$/};
+const FUNCS=[['L&D / Training',c=>RX.ld.test(c.pos)],['HR / People',c=>RX.hr.test(c.pos)],['Coaching / Leadership',c=>/(coach|mentor|counsel|leadership|transformation)/.test(c.pos)],
+ ['Academia / Education',c=>RX.acadRole.test(c.pos)||RX.acadOrg.test(c.co)],['Agile / Project / Consulting',c=>/(agile|scrum|project|program|pmo|delivery|product|consult)/.test(c.pos)],
+ ['Engineering / IT / Data',c=>/(engineer|developer|software|devops|qa\b|test|data|analytic|architect|cloud|technolog|cyber|\bit\b|programmer)/.test(c.pos)],
+ ['Sales / Marketing',c=>/(sales|marketing|business development|growth|brand|account|customer|content)/.test(c.pos)],
+ ['Finance / Operations',c=>/(financ|account|audit|operations|supply|logistics|procure|admin|legal|risk)/.test(c.pos)],
+ ['Founder / Executive',c=>RX.csuite.test(c.pos)]];
+const LEVELS=[[1,'C-suite / Founder'],[0.8,'VP / Director / Head'],[0.5,'Manager / Lead'],[0.3,'Senior / Specialist'],[0.18,'Individual contributor'],[0.02,'Student / Intern'],[0.12,'Unknown']];
+const sig=x=>1/(1+Math.exp(-x));
+function coKey(c){let s=(c||'').toLowerCase().replace(/[.,()&']/g,' ').replace(/\b(ltd|limited|inc|llc|pvt|private|corp|corporation|plc|gmbh|co|company|the|sa|ag|llp)\b/g,' ').replace(/\s+/g,' ').trim();return RX.generic.test(s)?'':s}
+function build(){
+  const list=S.contacts.map(r=>{const o=S.over[r.key]||{};
+    return {...r,position:o.position!==undefined?o.position:r.position,company:o.company!==undefined?o.company:r.company,status:o.status||'New',notes:o.notes||'',star:!!o.star,edited:o.position!==undefined||o.company!==undefined}});
+  const cnt={};list.forEach(c=>{c.ck=coKey(c.company);if(c.ck)cnt[c.ck]=(cnt[c.ck]||0)+1});
+  const now=new Date();list.forEach(c=>{c.accN=c.ck?cnt[c.ck]:0;score(c,now)});C=list}
+function score(c,now){
+  const pos=(c.position||'').toLowerCase(),co=(c.company||'').toLowerCase(),pos2=pos.replace(RX.partnerWords,' ');
+  c.pos=pos;c.co=co;const why=[];
+  const student=(RX.student.test(pos)||/\bstudent\b/.test(co))?1:0;
+  let auth,level;
+  if(!pos){auth=0.12;level='Unknown'}
+  else if(student){auth=0.02;level='Student / Intern'}
+  else if(RX.csuite.test(pos2)){auth=1;level='C-suite / Founder'}
+  else if(RX.vp.test(pos2)){auth=0.8;level='VP / Director / Head'}
+  else if(RX.mgr.test(pos2)){auth=0.5;level='Manager / Lead'}
+  else if(RX.senior.test(pos2)){auth=0.3;level='Senior / Specialist'}
+  else{auth=0.18;level='Individual contributor'}
+  const posL=pos.replace(/machine learning|deep learning|e-?learning (platform|developer|engineer)/g,' ');
+  const ld=RX.ld.test(posL)?1:(RX.ld.test(co)?0.3:0),hr=RX.hr.test(pos)?1:0,coachT=RX.coachT.test(pos)?1:0;
+  const peer=RX.peer.test(pos)?1:(RX.ld.test(co)?0.6:0),acadRole=RX.acadRole.test(pos)?1:0,acadOrg=(RX.acadOrg.test(co)||RX.acadOrg.test(pos))?1:0;
+  const acad=Math.min(1,0.65*acadRole+0.55*acadOrg),place=RX.place.test(pos)?1:0,self=RX.selfEmp.test(pos+' '+co)?1:0;
+  const corp=!co?0.3:(acadOrg||RX.free.test(co))?0.15:1;
+  const role=Math.max(ld,0.75*hr,auth>=0.5?0.25:0);
+  const acc=c.accN>1?Math.min(1,Math.log(c.accN)/Math.log(8)):0;
+  let age=null;if(c.connected){age=(now-new Date(c.connected))/(365.25*864e5);if(age<0)age=0}
+  const warm=age===null?0.3:Math.exp(-Math.LN2*age/2.5);
+  const reach=c.email?1:(c.url?0.3:0);
+  const peerOnly=peer*(1-(ld>=1?1:0)),acadOnly=acad*(1-corp);
+  const w=W,z={
+    ld:w.ld.b+w.ld.role*role+w.ld.auth*auth*(role>0.2?1:0.5)+w.ld.corp*corp+w.ld.acc*acc+w.ld.warm*warm+w.ld.reach*reach+w.ld.peerOnly*peerOnly+w.ld.student*student,
+    coach:w.coach.b+w.coach.auth*auth*(corp>0.5||self?1:0.7)+w.coach.hrld*Math.max(ld,hr)+w.coach.coachT*coachT+w.coach.corp*corp+w.coach.acc*acc+w.coach.warm*warm+w.coach.reach*reach+w.coach.acadOnly*acadOnly+w.coach.student*student,
+    partner:w.partner.b+w.partner.peer*peer+w.partner.ld*ld+w.partner.auth*auth+w.partner.self*self+w.partner.acc*acc+w.partner.warm*warm+w.partner.reach*reach+w.partner.student*student,
+    acad:w.acad.b+w.acad.acad*acad+w.acad.acadAuth*acad*auth+w.acad.place*place+w.acad.acc*acc+w.acad.warm*warm+w.acad.reach*reach+w.acad.student*student};
+  const p={};OFFERS.forEach(([k])=>p[k]=sig(z[k]));
+  const mx=Math.max(...OFFERS.map(([k])=>p[k])),nor=1-OFFERS.reduce((a,[k])=>a*(1-p[k]),1);
+  c.p=p;c.best=OFFERS.map(([k])=>k).sort((a,b)=>p[b]-p[a])[0];c.score=Math.round(100*(0.7*mx+0.3*nor));
+  c.tier=c.score>=60?'A':c.score>=40?'B':c.score>=20?'C':'D';
+  c.conf=(pos?0.55:0)+(co?0.25:0)+(c.email?0.1:0)+(c.url?0.1:0);
+  c.level=level;c.auth=auth;c.func=FUNCS.find(f=>f[1](c))?.[0]||((pos||co)?'Other':'Unknown');
+  c.orgType=!co?'Unknown':acadOrg?'Academic / institution':RX.free.test(co)?'Self-employed / freelance':RX.ld.test(co)?'Training / consulting firm':'Company';
+  c.age=age;
+  if(!pos&&!co)why.push('No title or company in the data. The score is a prior only. Add them to enrich.');
+  if(ld>=1)why.push('Title points to learning, training or capability building.');
+  if(hr)why.push('People / HR role: usually owns the training budget or knows who does.');
+  if(auth>=0.8)why.push('Senior decision-maker ('+level+').');else if(auth>=0.5)why.push('Manager-level: can sponsor or recommend.');
+  if(coachT)why.push('Leadership, coaching or transformation language in the title.');
+  if(peer>=1&&ld<1)why.push('Peer trainer, coach or consultant: strong partnership or referral signal.');
+  if(acad)why.push('Academic role or institution.');
+  if(place)why.push('Placement, careers or industry-relations role.');
+  if(c.accN>1)why.push(c.accN+' of your connections work at this company. A foothold for an account-level approach.');
+  if(age!==null)why.push('Connected '+(age<1?Math.max(1,Math.round(age*12))+' month(s)':age.toFixed(1)+' years')+' ago.');
+  if(c.email)why.push('Email address available.');
+  if(student)why.push('Student / intern: down-weighted as a buyer.');
+  c.why=why}
+
+/* ---------------- helpers ---------------- */
+const fmtD=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+const yr=c=>c.connected?c.connected.slice(0,4):'';
+const cnt=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x);if(k!==''&&k!=null)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const entropy=(pairs)=>{const n=pairs.reduce((a,p)=>a+p[1],0);if(n<=1||pairs.length<2)return 0;return -pairs.reduce((a,[,v])=>a+(v/n)*Math.log(v/n),0)/Math.log(pairs.length)};
+const hue=s=>`hsl(${Math.min(120,Math.round(s*1.7))},62%,48%)`;
+const bars=(rows,color)=>{const m=Math.max(1,...rows.map(r=>r[1]));return rows.map(([k,v])=>`<div class="barrow"><span title="${esc(k)}">${esc(k)}</span><div class="track"><div class="fill" style="width:${v/m*100}%;${color?'background:'+color:''}"></div></div><strong>${v}</strong></div>`).join('')||'<div class="mute">No data</div>'};
+const offName=k=>OFFERS.find(o=>o[0]===k)[1],offCol=k=>OFFERS.find(o=>o[0]===k)[2];
+const shortOff={ld:'Corporate L&D',coach:'Exec coaching',partner:'Partnership',acad:'Academic'};
+const mini=c=>`<div class="mini" title="${OFFERS.map(([k])=>shortOff[k]+' '+Math.round(c.p[k]*100)).join(' · ')}">${OFFERS.map(([k,,col])=>`<i style="height:${Math.max(2,Math.round(c.p[k]*20))}px;background:${col}"></i>`).join('')}</div>`;
+const sc=c=>c.offer==='all'?c.score:Math.round(c.p[c.offer]*100);
+
+/* ---------------- statistics ---------------- */
+function stats(){
+  const n=C.length,dated=C.filter(c=>c.connected),now=new Date();
+  const withPos=C.filter(c=>c.position).length,withCo=C.filter(c=>c.company).length,withEm=C.filter(c=>c.email).length;
+  const byYear=cnt(dated,yr).sort((a,b)=>a[0]-b[0]);
+  const ages=dated.map(c=>c.age).sort((a,b)=>a-b),med=ages.length?ages[Math.floor(ages.length/2)]:0;
+  const d12=dated.filter(c=>c.age<1).length,p12=dated.filter(c=>c.age>=1&&c.age<2).length;
+  const fn=cnt(C,c=>c.func),lv=cnt(C,c=>c.level),ot=cnt(C,c=>c.orgType);
+  const co=cnt(C.filter(c=>c.ck),c=>c.ck);
+  const coName={};C.forEach(c=>{if(c.ck&&!coName[c.ck])coName[c.ck]=c.company});
+  const words={};const stop=new Set('and the of at for in to with a an &,-|/ at pvt ltd inc llc senior sr lead manager head director officer associate assistant consultant specialist executive analyst engineer'.split(' '));
+  C.forEach(c=>(c.position||'').toLowerCase().replace(/[^a-z0-9+#& ]/g,' ').split(/\s+/).forEach(w=>{if(w.length>2&&!stop.has(w))words[w]=(words[w]||0)+1}));
+  const tiers={A:0,B:0,C:0,D:0};C.forEach(c=>tiers[c.tier]++);
+  const perOffer=OFFERS.map(([k,l,col])=>[k,l,col,C.filter(c=>c.p[k]>=0.4).length]);
+  return {n,dated:dated.length,withPos,withCo,withEm,byYear,med,d12,p12,fn,lv,ot,co,coName,words:Object.entries(words).sort((a,b)=>b[1]-a[1]).slice(0,16),tiers,perOffer,
+    coEnt:entropy(co),fnEnt:entropy(fn.filter(x=>x[0]!=='Unknown')),topShare:co.length?co[0][1]/Math.max(1,C.filter(c=>c.ck).length):0,
+    first:dated.length?dated.reduce((a,c)=>c.connected<a?c.connected:a,'9999'):'',last:dated.length?dated.reduce((a,c)=>c.connected>a?c.connected:a,''):'',
+    gems:C.filter(c=>c.age>=3&&c.score>=40).length,fresh:C.filter(c=>c.age!==null&&c.age<0.25&&c.score>=30).length,
+    enrichNeeded:C.filter(c=>c.conf<0.5).length}}
+
+/* ---------------- rendering ---------------- */
+function render(){
+  $('fileInfo').textContent=S.contacts.length?(S.demo?'Demo data':S.file)+' · '+S.contacts.length+' connections':'';
+  ['btnExp','btnClr'].forEach(id=>$(id).style.display=S.contacts.length?'':'none');
+  if(!S.contacts.length){$('app').innerHTML=landing();bindDrop();return}
+  const T=[['overview','📊 Overview'],['leads','🎯 Lead finder'],['accounts','🏢 Accounts'],['map','🫧 Network map'],['method','🧪 Method & data']];
+  $('app').innerHTML=`<div class="tabs">${T.map(t=>`<button class="tab ${ST.tab===t[0]?'on':''}" onclick="ST.tab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
+    ({overview,leads,accounts,map:mapView,method}[ST.tab]())+'';
+  bindDrop();if(ST.tab==='map')drawMap();}
+function landing(){return `<div class="drop" id="dz"><h2>Find training, coaching and academic leads in your LinkedIn network</h2>
+  <p class="mute" style="max-width:640px;margin:6px auto 16px">Drop your connections file (<b>.xlsx</b> or <b>.csv</b>) here. It is analysed in this browser tab only and is never uploaded. Scores update as you add or correct a person's title and company.</p>
+  <button class="p" onclick="$('file').click()">Choose file</button> <button onclick="loadDemo()">Try with demo data</button>
+  <div class="note" style="max-width:720px;margin:20px auto 0;text-align:left"><b>How to get the file:</b> LinkedIn → Settings &amp; Privacy → Data privacy → <i>Get a copy of your data</i> → tick <b>Connections</b> → Request archive. LinkedIn emails a link (about 10 minutes for the quick export). Unzip it and use <code>Connections.csv</code>.<br>
+  The file normally has First Name, Last Name, URL, Email Address, Company, Position and Connected On. If it has only names, URLs and dates, you get timeline statistics, and leads need their title and company added by hand.</div></div>`}
+function overview(){const s=stats();
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+  const maxY=Math.max(1,...s.byYear.map(y=>y[1]));
+  let cum=0;const pts=[];const months={};C.filter(c=>c.connected).forEach(c=>{const m=c.connected.slice(0,7);months[m]=(months[m]||0)+1});
+  const mk=Object.keys(months).sort();mk.forEach((m,i)=>{cum+=months[m];pts.push([i,cum])});
+  const line=pts.length>1?(()=>{const mx=cum,W=600,H=120;return `<svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:130px"><polyline fill="rgba(46,125,79,.12)" stroke="var(--pri)" stroke-width="2" points="0,${H} ${pts.map(p=>(p[0]/(pts.length-1)*W).toFixed(1)+','+(H-p[1]/mx*H).toFixed(1)).join(' ')} ${W},${H}"/></svg><div style="display:flex;justify-content:space-between" class="mute"><small>${mk[0]}</small><small>${mk[mk.length-1]}</small></div>`})():'<div class="mute">Not enough dated connections.</div>';
+  const top=C.slice().sort((a,b)=>b.score-a.score).slice(0,8);
+  return `<div class="grid g6" style="margin-bottom:14px">
+   <div class="kpi"><div class="n">${s.n}</div><div class="l">Connections</div></div>
+   <div class="kpi"><div class="n">${s.tiers.A+s.tiers.B}</div><div class="l">Tier A + B leads</div><div class="d">${s.tiers.A} A · ${s.tiers.B} B · ${s.tiers.C} C</div></div>
+   <div class="kpi"><div class="n">${pct(s.withPos,s.n)}</div><div class="l">Have a job title</div></div>
+   <div class="kpi"><div class="n">${s.d12}</div><div class="l">Added in last 12 months</div><div class="d">${s.p12?((s.d12-s.p12>=0?'+':'')+Math.round((s.d12-s.p12)/s.p12*100)+'% vs prior year'):''}</div></div>
+   <div class="kpi"><div class="n">${s.med?s.med.toFixed(1):'-'}y</div><div class="l">Median connection age</div></div>
+   <div class="kpi"><div class="n">${s.enrichNeeded}</div><div class="l">Need enrichment</div><div class="d">no title or company</div></div></div>
+  ${s.withPos<s.n*0.2?`<div class="note" style="margin-bottom:14px">⚠ Only ${pct(s.withPos,s.n)} of connections have a job title, so most scores are low-confidence priors. A LinkedIn <b>Connections.csv</b> normally includes Company and Position. You can also type a title and company into any contact in the Lead finder.</div>`:''}
+  <div class="grid g2" style="margin-bottom:14px">
+   <div class="card"><h3>🎯 Top leads right now</h3><div class="sub">Highest overall score. Click a name for the full breakdown.</div>
+    <table>${top.map(c=>`<tr class="row" onclick="openC('${esc(c.key).replace(/'/g,'&#39;')}')"><td><span class="pill t${c.tier}">${c.score}</span></td><td><b>${esc(c.name)}</b><br><span class="mute" style="font-size:12px">${esc(c.position||'no title')}${c.company?' · '+esc(c.company):''}</span></td><td><span class="tag" style="background:${offCol(c.best)}1a;color:${offCol(c.best)}">${shortOff[c.best]}</span></td></tr>`).join('')}</table>
+    <div style="margin-top:10px"><button onclick="ST.tab='leads';render()">See all leads →</button></div></div>
+   <div class="card"><h3>Leads by offering</h3><div class="sub">Contacts with a fit probability of 40% or more.</div>
+    ${s.perOffer.map(o=>`<div class="barrow"><span title="${esc(o[1])}">${esc(o[1])}</span><div class="track"><div class="fill" style="width:${s.n?o[3]/s.n*100*4:0}%;background:${o[2]}"></div></div><strong>${o[3]}</strong></div>`).join('')}
+    <div class="grid g2" style="margin-top:12px"><div class="kpi" style="box-shadow:none"><div class="n">${s.gems}</div><div class="l">Dormant gems</div><div class="d">3+ years old, score 40+</div></div>
+    <div class="kpi" style="box-shadow:none"><div class="n">${s.fresh}</div><div class="l">Fresh and promising</div><div class="d">last 90 days, score 30+</div></div></div></div></div>
+  <div class="grid g2" style="margin-bottom:14px">
+   <div class="card"><h3>Connections added per year</h3><div class="years">${s.byYear.map(([y,v])=>`<div title="${y}: ${v}"><span>${v}</span><i style="height:${Math.round(v/maxY*100)}px"></i><span>${String(y).slice(2)}</span></div>`).join('')||'<span class="mute">No dates</span>'}</div></div>
+   <div class="card"><h3>Network growth</h3><div class="sub">Cumulative connections over time.</div>${line}</div></div>
+  <div class="grid g3" style="margin-bottom:14px">
+   <div class="card"><h3>Seniority mix</h3>${bars(s.lv.filter(x=>x[0]!=='Unknown'||s.lv.length===1))}<div class="mute" style="font-size:11px">${(s.lv.find(x=>x[0]==='Unknown')||[0,0])[1]} unknown</div></div>
+   <div class="card"><h3>Function mix</h3>${bars(s.fn.filter(x=>x[0]!=='Unknown'))}</div>
+   <div class="card"><h3>Organisation type</h3>${bars(s.ot.filter(x=>x[0]!=='Unknown'))}</div></div>
+  <div class="grid g3" style="margin-bottom:14px">
+   <div class="card"><h3>Top companies</h3>${bars(s.co.slice(0,10).map(([k,v])=>[s.coName[k],v]))}</div>
+   <div class="card"><h3>Common title words</h3>${bars(s.words.slice(0,10))}</div>
+   <div class="card"><h3>Network health</h3>
+    <div class="barrow" style="grid-template-columns:150px 1fr 48px"><span>Company diversity</span><div class="track"><div class="fill" style="width:${s.coEnt*100}%"></div></div><strong>${Math.round(s.coEnt*100)}%</strong></div>
+    <div class="barrow" style="grid-template-columns:150px 1fr 48px"><span>Function diversity</span><div class="track"><div class="fill" style="width:${s.fnEnt*100}%;background:var(--violet)"></div></div><strong>${Math.round(s.fnEnt*100)}%</strong></div>
+    <div class="barrow" style="grid-template-columns:150px 1fr 48px"><span>Largest company share</span><div class="track"><div class="fill" style="width:${s.topShare*100}%;background:var(--amber)"></div></div><strong>${Math.round(s.topShare*100)}%</strong></div>
+    <div class="barrow" style="grid-template-columns:150px 1fr 48px"><span>Have company</span><div class="track"><div class="fill" style="width:${s.n?s.withCo/s.n*100:0}%"></div></div><strong>${pct(s.withCo,s.n)}</strong></div>
+    <div class="barrow" style="grid-template-columns:150px 1fr 48px"><span>Have email</span><div class="track"><div class="fill" style="width:${s.n?s.withEm/s.n*100:0}%"></div></div><strong>${pct(s.withEm,s.n)}</strong></div>
+    <div class="sub" style="margin-top:8px">Diversity is normalised Shannon entropy: 100% means connections spread evenly, 0% means all in one group.${s.first?' Network spans '+fmtD(s.first)+' to '+fmtD(s.last)+'.':''}</div></div></div>`}
+
+function filtered(){
+  const q=ST.q.toLowerCase();
+  let a=C.filter(c=>(!q||(c.name+' '+c.position+' '+c.company+' '+c.notes).toLowerCase().includes(q))&&(ST.tier==='all'||c.tier===ST.tier)&&(ST.status==='all'||c.status===ST.status)&&
+    (ST.func==='all'||c.func===ST.func)&&(!ST.enrich||c.conf<0.5)&&(!ST.star||c.star)&&(!ST.company||c.ck===ST.company)&&(ST.offer==='all'?c.score:Math.round(c.p[ST.offer]*100))>=ST.min);
+  const v=c=>ST.offer==='all'?c.score:c.p[ST.offer]*100;
+  const sorts={score:(x,y)=>v(y)-v(x),name:(x,y)=>x.name.localeCompare(y.name),recent:(x,y)=>(y.connected||'').localeCompare(x.connected||''),oldest:(x,y)=>(x.connected||'9').localeCompare(y.connected||'9'),company:(x,y)=>(x.company||'~').localeCompare(y.company||'~')};
+  return a.sort(sorts[ST.sort]||sorts.score)}
+function leads(){
+  const a=filtered(),funcs=[...new Set(C.map(c=>c.func))].sort(),shown=a.slice(0,ST.limit);
+  const coLabel=ST.company?(C.find(c=>c.ck===ST.company)||{}).company:'';
+  return `<div class="bar">
+   <input placeholder="Search name, title, company, notes…" value="${esc(ST.q)}" oninput="ST.q=this.value;ST.limit=100;relist()" style="min-width:240px;flex:1">
+   <select onchange="ST.offer=this.value;relist()"><option value="all">All offerings</option>${OFFERS.map(o=>`<option value="${o[0]}" ${ST.offer===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <select onchange="ST.tier=this.value;relist()"><option value="all">All tiers</option>${['A','B','C','D'].map(t=>`<option ${ST.tier===t?'selected':''}>${t}</option>`).join('')}</select>
+   <select onchange="ST.func=this.value;relist()"><option value="all">All functions</option>${funcs.map(f=>`<option ${ST.func===f?'selected':''}>${esc(f)}</option>`).join('')}</select>
+   <select onchange="ST.status=this.value;relist()"><option value="all">Any status</option>${STATUSES.map(f=>`<option ${ST.status===f?'selected':''}>${f}</option>`).join('')}</select>
+   <select onchange="ST.sort=this.value;relist()">${[['score','Sort: score'],['recent','Newest connection'],['oldest','Oldest connection'],['name','Name'],['company','Company']].map(o=>`<option value="${o[0]}" ${ST.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <label class="mute" style="font-size:12px">Min score <input type="number" min="0" max="100" value="${ST.min}" style="width:64px" onchange="ST.min=+this.value||0;relist()"></label>
+   <label class="mute" style="font-size:12px"><input type="checkbox" ${ST.enrich?'checked':''} onchange="ST.enrich=this.checked;relist()"> needs enrichment</label>
+   <label class="mute" style="font-size:12px"><input type="checkbox" ${ST.star?'checked':''} onchange="ST.star=this.checked;relist()"> ★ only</label>
+   ${ST.company?`<span class="tag">Company: ${esc(coLabel)} <a href="#" onclick="ST.company='';relist();return false">✕</a></span>`:''}
+  </div><div id="listbox">${listHtml(a,shown)}</div>`}
+function listHtml(a,shown){
+  return `<div class="sub">${a.length} contacts match${a.length>shown.length?' (showing '+shown.length+')':''} · <a href="#" onclick="exportLeads(true);return false">export these as CSV</a></div>
+  <div class="tw"><table><thead><tr><th>Score</th><th>★</th><th>Name</th><th>Title · Company</th><th>Best fit</th><th>Fit profile</th><th>Connected</th><th>Status</th></tr></thead><tbody>
+  ${shown.map(c=>`<tr class="row" onclick="openC(this.dataset.k)" data-k="${esc(c.key)}"><td><span class="pill t${c.tier}">${ST.offer==='all'?c.score:Math.round(c.p[ST.offer]*100)}</span></td>
+   <td onclick="event.stopPropagation();star(this.parentNode.dataset.k)" style="cursor:pointer;color:${c.star?'#d9a441':'#c5cdc8'};font-size:16px">★</td>
+   <td><b>${esc(c.name)}</b>${c.conf<0.5?' <span class="tag" style="background:#fff3df;color:#a66a13">enrich</span>':''}</td>
+   <td>${esc(c.position||'-')}<br><span class="mute" style="font-size:12px">${esc(c.company||'')}</span></td>
+   <td><span class="tag" style="background:${offCol(c.best)}1a;color:${offCol(c.best)}">${shortOff[c.best]}</span></td><td>${mini(c)}</td>
+   <td>${fmtD(c.connected)}</td><td>${esc(c.status)}</td></tr>`).join('')||'<tr><td colspan="8" class="mute" style="padding:20px">No contacts match these filters.</td></tr>'}
+  </tbody></table></div>${a.length>shown.length?`<div style="margin:12px 0"><button onclick="ST.limit+=200;relist()">Show 200 more</button></div>`:''}`}
+function relist(){const a=filtered();const b=$('listbox');if(b)b.innerHTML=listHtml(a,a.slice(0,ST.limit))}
+
+function accounts(){
+  const g={};C.forEach(c=>{if(!c.ck)return;(g[c.ck]=g[c.ck]||{ck:c.ck,name:c.company,list:[]}).list.push(c)});
+  let rows=Object.values(g).filter(x=>x.list.length>=2).map(x=>{x.list.sort((a,b)=>b.score-a.score);
+    x.acct=Math.round(100*(1-x.list.reduce((a,c)=>a*(1-c.score/100*0.8),1)));x.top=x.list[0];x.dm=x.list.slice().sort((a,b)=>b.auth-a.auth)[0];x.fn=cnt(x.list,c=>c.func)[0][0];return x}).sort((a,b)=>b.acct-a.acct||b.list.length-a.list.length);
+  return `<div class="card"><h3>Accounts with several connections</h3><div class="sub">When you know 2+ people at one company, you can approach the account through its best-fit contact. Account score combines every contact's score (noisy-OR, each capped at 80%), so more good contacts means a stronger account.</div>
+  ${rows.length?`<div class="tw"><table><thead><tr><th>Account score</th><th>Company</th><th>Contacts</th><th>Best-fit contact</th><th>Most senior contact</th><th>Main function</th></tr></thead><tbody>
+  ${rows.slice(0,150).map(x=>`<tr class="row" onclick="ST.company='${esc(x.ck).replace(/'/g,'&#39;')}';ST.tab='leads';ST.q='';ST.tier='all';ST.min=0;render()"><td><span class="pill t${x.acct>=60?'A':x.acct>=40?'B':x.acct>=20?'C':'D'}">${x.acct}</span></td><td><b>${esc(x.name)}</b></td><td>${x.list.length}</td>
+   <td>${esc(x.top.name)}<br><span class="mute" style="font-size:12px">${esc(x.top.position||'')}</span></td><td>${esc(x.dm.name)}<br><span class="mute" style="font-size:12px">${esc(x.dm.position||'')}</span></td><td>${esc(x.fn)}</td></tr>`).join('')}</tbody></table></div>`
+  :'<div class="mute">No company has two or more connections yet. Accounts appear once company names are present in the data.</div>'}</div>`}
+
+function mapView(){
+  const opts=[['company','Company'],['func','Function'],['level','Seniority'],['orgType','Organisation type'],['year','Year connected']];
+  return `<div class="card"><div class="bar"><b>Group by</b><select onchange="ST.group=this.value;render()">${opts.map(o=>`<option value="${o[0]}" ${ST.group===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <label class="mute">Min contacts per group <input type="number" min="1" max="50" value="${ST.minGroup}" style="width:64px" onchange="ST.minGroup=Math.max(1,+this.value||1);render()"></label></div>
+   <div class="sub">Each dot is a connection, coloured by lead score. Click a dot to open it.</div>
+   <div id="mapbox" style="overflow:auto"></div>
+   <div class="legend"><span><i style="background:${hue(0)}"></i>score 0</span><span><i style="background:${hue(30)}"></i>30</span><span><i style="background:${hue(50)}"></i>50</span><span><i style="background:${hue(70)}"></i>70+</span></div></div>`}
+function pack(rs,pad){const out=[];rs.forEach((r,i)=>{if(i===0){out.push({x:0,y:0});return}let best=null;
+  for(let d=0;d<5000&&!best;d+=2){const steps=Math.min(140,Math.max(8,Math.ceil(6.283*d/4)));
+    for(let s=0;s<steps;s++){const a=s/steps*6.283,x=Math.cos(a)*d,y=Math.sin(a)*d;let ok=true;for(let j=0;j<out.length;j++){if(Math.hypot(out[j].x-x,out[j].y-y)<rs[j]+r+pad){ok=false;break}}if(ok){best={x,y};break}}}
+  out.push(best||{x:0,y:0})});return out}
+function drawMap(){
+  const keyF={company:c=>c.ck?c.company:'(no company)',func:c=>c.func,level:c=>c.level,orgType:c=>c.orgType,year:c=>yr(c)||'(no date)'}[ST.group];
+  const g={};C.forEach(c=>{const k=keyF(c);(g[k]=g[k]||[]).push(c)});
+  let groups=Object.entries(g).filter(([k,l])=>l.length>=ST.minGroup).sort((a,b)=>b[1].length-a[1].length).slice(0,70);
+  if(!groups.length){$('mapbox').innerHTML='<div class="mute" style="padding:24px">No groups have that many contacts. Lower the minimum.</div>';return}
+  const dr=groups.some(x=>x[1].length>400)?3.2:5;let dots=0;
+  const lay=groups.map(([k,l])=>{l=l.slice().sort((a,b)=>b.score-a.score);const rs=l.map(()=>dr),pos=pack(rs,1);
+    const R=Math.max(...pos.map((p,i)=>Math.hypot(p.x,p.y)+rs[i]))+5;dots+=l.length;return {k,l,pos,R}});
+  const outer=pack(lay.map(x=>x.R),8);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  lay.forEach((x,i)=>{x.cx=outer[i].x;x.cy=outer[i].y;x0=Math.min(x0,x.cx-x.R);x1=Math.max(x1,x.cx+x.R);y0=Math.min(y0,x.cy-x.R);y1=Math.max(y1,x.cy+x.R)});
+  const pad=10,wd=x1-x0+pad*2,ht=y1-y0+pad*2;
+  const svg=lay.map(x=>`<g transform="translate(${(x.cx-x0+pad).toFixed(1)},${(x.cy-y0+pad).toFixed(1)})"><circle r="${x.R.toFixed(1)}" fill="#f3f7f4" stroke="#cfdcd3"/>
+    ${x.l.map((c,i)=>`<circle cx="${x.pos[i].x.toFixed(1)}" cy="${x.pos[i].y.toFixed(1)}" r="${dr}" fill="${hue(c.score)}" style="cursor:pointer" onclick="openC(this.dataset.k)" data-k="${esc(c.key)}"><title>${esc(c.name)} · score ${c.score}</title></circle>`).join('')}
+    <text y="${(-x.R-3).toFixed(1)}" text-anchor="middle" font-size="${x.R>40?12:10}" font-weight="700" fill="#314239">${esc(x.k.length>26?x.k.slice(0,25)+'…':x.k)} (${x.l.length})</text></g>`).join('');
+  $('mapbox').innerHTML=`<svg viewBox="0 -14 ${wd.toFixed(0)} ${(ht+14).toFixed(0)}" style="width:100%;min-width:700px;height:auto;max-height:760px">${svg}</svg>`}
+
+function method(){
+  const wRows=Object.entries(W).map(([k,o])=>`<tr><td><b>${offName(k)}</b></td><td>${Object.entries(o).map(([f,v])=>`<span class="tag">${f} ${v>0?'+':''}${v}</span>`).join('')}</td></tr>`).join('');
+  return `<div class="grid g2"><div class="card"><h3>How the lead score works</h3>
+   <p>Each connection gets four fit probabilities, one per offering you listed. Each is a <b>logistic model</b>: a weighted sum of evidence (the log-odds), squashed to 0–100%. Adding evidence moves the odds multiplicatively, so one weak signal cannot make a lead and several consistent signals compound.</p>
+   <ul class="why"><li><b>Role relevance</b>: L&amp;D, training, HR and people titles for corporate buyers; trainers, coaches and consultants for partnerships; faculty, deans, placement and careers roles for academia.</li>
+   <li><b>Authority</b>: C-suite 1.0, VP/Director/Head 0.8, Manager 0.5, Senior 0.3, other 0.18, student 0.02.</li>
+   <li><b>Organisation fit</b>: company vs academic vs freelance.</li>
+   <li><b>Account density</b>: ln(n)/ln(8) for n connections at one company, capped at 1.</li>
+   <li><b>Warmth</b>: exponential decay of connection age with a 2.5-year half-life (recent contacts remember you).</li>
+   <li><b>Reachability</b>: email present, or at least a profile URL.</li></ul>
+   <p><b>Overall score</b> = 0.7 × best single fit + 0.3 × noisy-OR across the four fits. The best fit sets the headline and the noisy-OR gives a small credit to people who suit several offerings. <b>Tiers:</b> A ≥ 60, B ≥ 40, C ≥ 20, D below.</p>
+   <p><b>Confidence</b> = 0.55 (has title) + 0.25 (company) + 0.10 (email) + 0.10 (profile URL). Contacts under 0.5 are tagged <i>enrich</i>, because their score is mostly a prior.</p>
+   <div class="note"><b>Honest limits.</b> The weights are expert priors, not trained, because there are no won or lost outcomes yet. Titles are matched by keywords in English, so unusual titles are missed. Treat the score as a ranking to decide whom to look at first, and read the "why" list before outreach. As you mark contacts Won or Not relevant, those outcomes can later be used to fit the weights.</div></div>
+  <div class="card"><h3>Current weights</h3><div class="sub">Bias (b) is the starting log-odds. All features are 0 to 1.</div><div class="tw"><table><tbody>${wRows}</tbody></table></div>
+   <h3 style="margin-top:18px">Privacy and data</h3>
+   <p>The CSV is read in your browser and kept in this browser's local storage so it is there next time. Nothing is sent to a server, and this page contains no contact data. Use <b>Forget data</b> to delete it. Do not commit your CSV to the repository (the folder's .gitignore excludes common export names).</p>
+   <p>Supported columns (case-insensitive): First Name, Last Name or Name, URL, Email Address, Company, Position, Connected On.</p></div></div>`}
+
+/* ---------------- drawer ---------------- */
+function byKey(k){return C.find(c=>c.key===k)}
+const MSG={
+ ld:c=>`Hi ${first(c)},\n\nI work with organisations on leadership and soft-skill programmes${c.company?' and have been following what '+c.company+' is doing on people development':''}. If building manager capability is on your agenda this year, I would be glad to share what has worked for similar teams. Would a 20-minute call suit you next week?\n\nBest regards`,
+ coach:c=>`Hi ${first(c)},\n\nAs ${c.position?'a '+c.position:'a senior leader'}, you probably carry a lot of decisions. I offer one-to-one executive coaching and mentoring for leaders in transition or stepping up. If it is useful, I can share how a typical 3-month engagement works. Open to a short conversation?\n\nBest regards`,
+ partner:c=>`Hi ${first(c)},\n\nI see you work in training and development. I am a freelance trainer and coach and sometimes look for partners to co-deliver or share assignments. Would you be open to comparing notes on where we could collaborate?\n\nBest regards`,
+ acad:c=>`Hi ${first(c)},\n\nI deliver guest lectures and corporate-readiness workshops for students${c.company?' and would like to explore something for '+c.company:''}. If your institution runs guest sessions or placement-preparation programmes, I would be happy to share a short outline. Could we speak briefly?\n\nBest regards`};
+function first(c){return (c.name||'').split(/\s+/)[0].replace(/^./,m=>m.toUpperCase())}
+function openC(k){const c=byKey(k);if(!c)return;ST.sel=k;const d=$('drawer');d.classList.add('on');
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2>${esc(c.name)}</h2><div class="mute">${esc(c.position||'No title yet')}${c.company?' · '+esc(c.company):''}</div></div><button onclick="closeDrawer()">✕</button></div>
+  <div style="margin:10px 0"><span class="pill t${c.tier}">${c.score}</span> <span class="tag">Tier ${c.tier}</span><span class="tag">${esc(c.level)}</span><span class="tag">${esc(c.func)}</span><span class="tag">Confidence ${Math.round(c.conf*100)}%</span></div>
+  <div class="sec"><label>Fit by offering</label>${OFFERS.map(([k2,l,col])=>`<div class="fit"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${c.p[k2]*100}%;background:${col}"></div></div><strong>${Math.round(c.p[k2]*100)}</strong></div>`).join('')}</div>
+  <div class="sec"><label>Why this score</label><ul class="why">${c.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+  <div class="sec"><label>Edit details (re-scores instantly)</label>
+   <input id="ePos" placeholder="Job title" value="${esc(c.position)}" style="width:100%;margin-bottom:6px"><input id="eCo" placeholder="Company" value="${esc(c.company)}" style="width:100%;margin-bottom:6px">
+   <div style="display:flex;gap:6px"><select id="eSt" style="flex:1">${STATUSES.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select><button onclick="star('${esc(k).replace(/'/g,'&#39;')}',true)">${c.star?'★ Starred':'☆ Star'}</button></div>
+   <textarea id="eNo" placeholder="Notes" style="margin-top:6px">${esc(c.notes)}</textarea>
+   <div style="margin-top:6px"><button class="p" onclick="saveC()">Save</button> ${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener" style="margin-left:8px">Open LinkedIn ↗</a>`:''}</div></div>
+  <div class="sec"><label>Suggested opening message · ${esc(offName(c.best))}</label><div class="msg" id="msgbox">${esc(MSG[c.best](c))}</div>
+   <div style="margin-top:6px"><select onchange="$('msgbox').textContent=MSG[this.value](byKey(ST.sel))">${OFFERS.map(o=>`<option value="${o[0]}" ${o[0]===c.best?'selected':''}>${o[1]}</option>`).join('')}</select> <button onclick="navigator.clipboard.writeText($('msgbox').textContent).then(()=>toast('Copied'))">Copy</button></div>
+   <div class="mute" style="font-size:11px;margin-top:6px">A starting draft only. Personalise it before sending, and check the person's current role first.</div></div>`}
+function closeDrawer(){$('drawer').classList.remove('on');ST.sel=null}
+function saveC(){const k=ST.sel,c=byKey(k);if(!c)return;const raw=S.contacts.find(x=>x.key===k),o=S.over[k]=S.over[k]||{};
+  const pos=$('ePos').value.trim(),co=$('eCo').value.trim();
+  if(pos!==raw.position)o.position=pos;else delete o.position;if(co!==raw.company)o.company=co;else delete o.company;
+  o.status=$('eSt').value;o.notes=$('eNo').value;persist();build();render();openC(k);toast('Saved')}
+function star(k,inDrawer){const o=S.over[k]=S.over[k]||{};o.star=!o.star;if(o.star&&(!o.status||o.status==='New'))o.status='Shortlisted';persist();build();
+  if(inDrawer){render();openC(k)}else if(ST.tab==='leads')relist();else render()}
+
+/* ---------------- export ---------------- */
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportLeads(all){
+  let a=all===true?filtered():C.filter(c=>c.star||c.status==='Shortlisted');
+  if(!a.length){a=C.filter(c=>c.tier==='A'||c.tier==='B');if(!a.length){toast('Nothing to export yet. Star some contacts first.');return}toast('No starred contacts, so Tier A and B leads were exported.')}
+  const typ=c=>c.orgType==='Academic / institution'?'College':c.orgType==='Self-employed / freelance'?'Individual':'Corporate';
+  const head=['Name','Organisation','Type','Source','Email','Phone','Interest','Stage','Score','Tier','Best fit','Position','Connected on','LinkedIn','Notes'];
+  const rows=a.map(c=>[c.name,c.company,typ(c),'LinkedIn',c.email,'',offName(c.best),'New',c.score,c.tier,offName(c.best),c.position,c.connected,c.url,c.notes||c.why.slice(0,3).join(' ')]);
+  const blob=new Blob(['\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='network-radar-leads.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)}
+
+/* ---------------- demo data (fictional people) ---------------- */
+function loadDemo(){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+  const fn='Aarav Meera Rohan Priya Sanjay Anita Vikram Neha Kabir Isha Arjun Divya Rahul Sneha Imran Pooja Nikhil Kavya Ravi Tara Sam Elena Marco Chloe Omar Grace'.split(' '),ln='Sharma Iyer Rao Mehta Nair Gupta Das Khan Verma Menon Bose Kulkarni Patel Singh Joshi Reddy Fernandes Chopra Ahuja Sinha'.split(' ');
+  const co=['Northwind Bank','Contoso Pharma','Fabrikam Logistics','Riverdale University','Lakeview Institute of Technology','Apex Consulting','BrightPath Learning','Zenith Motors','Orbit Software','Helix Healthcare','Self-employed','Greenfield College','Summit Retail'];
+  const titles=['Head of Learning & Development','HR Business Partner','Chief Human Resources Officer','Talent Development Manager','Software Engineer','Senior Data Analyst','Professor of Management','Dean of Students','Training & Placement Officer','Executive Coach','Leadership Trainer and Consultant','Founder & CEO','Director of Operations','VP Engineering','Product Manager','Marketing Manager','Student','Agile Coach','Sales Executive','Associate Professor','Organisational Development Lead','Freelance Facilitator','Finance Manager','General Manager','Project Manager'];
+  const out=[];for(let i=0;i<140;i++){const name=pick(fn)+' '+pick(ln),t=pick(titles),c=pick(co);const y=2012+Math.floor(rnd()*15),m=1+Math.floor(rnd()*12),d=1+Math.floor(rnd()*28);
+    const date=new Date(Math.min(Date.now()-864e5*2,new Date(y,m-1,d)));
+    out.push({key:'demo-'+i,name,url:'',email:rnd()<0.12?'demo'+i+'@example.com':'',company:t==='Student'?'Greenfield College':(t.match(/Freelance|Executive Coach/)?'Self-employed':c),position:t,connected:date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')})}
+  S={contacts:out,over:{},file:'demo',at:new Date().toISOString(),demo:true};persist();build();ST.tab='overview';render();toast('Demo data loaded. These are fictional people.')}
+
+/* ---------------- file handling ---------------- */
+function bindDrop(){const dz=$('dz');if(!dz)return;['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));
+  ['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));
+  dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)readFile(f)})}
+/* ---- minimal .xlsx reader (zip + XML, no library) ---- */
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('Not a valid .xlsx file');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={},dec=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csz);
+    if(method===0)files[name]=dec.decode(raw);
+    else if(method===8){const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));files[name]=dec.decode(await new Response(s).arrayBuffer())}}
+  return files}
+function xmlDoc(s){return new DOMParser().parseFromString(s,'application/xml')}
+const colIx=ref=>{let n=0;for(const ch of ref.replace(/[0-9]/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+const tx=el=>[...el.getElementsByTagName('t')].filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+async function xlsxRows(buf){
+  const f=await unzip(buf);if(!f['xl/workbook.xml'])throw new Error('No workbook found in the file');
+  const shared=f['xl/sharedStrings.xml']?[...xmlDoc(f['xl/sharedStrings.xml']).getElementsByTagName('si')].map(tx):[];
+  const rels={};[...xmlDoc(f['xl/_rels/workbook.xml.rels']||'<r/>').getElementsByTagName('Relationship')].forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const out=[];
+  for(const s of xmlDoc(f['xl/workbook.xml']).getElementsByTagName('sheet')){
+    const rid=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    let t=rels[rid]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t;const xml=f[t];if(!xml)continue;
+    const rows=[];
+    for(const r of xmlDoc(xml).getElementsByTagName('row')){const row=[];
+      for(const c of r.getElementsByTagName('c')){
+        const ref=c.getAttribute('r'),i=ref?colIx(ref):row.length,ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+        if(ty==='s')val=v?shared[+v.textContent]??'':'';else if(ty==='inlineStr')val=tx(c);else if(v)val=v.textContent;
+        row[i]=val}
+      for(let i=0;i<row.length;i++)if(row[i]===undefined)row[i]='';
+      if(row.some(x=>String(x).trim()!==''))rows.push(row)}
+    out.push({name:s.getAttribute('name'),rows})}
+  return out}
+async function importXlsx(buf,fname){
+  let sheets;try{sheets=await xlsxRows(buf)}catch(e){toast('Could not read the Excel file: '+e.message);return false}
+  const best=sheets.map(s=>{const hi=s.rows.findIndex(r=>r.filter(c=>HDR.test(String(c).trim())).length>=2);
+    return {s,hi,hits:hi<0?0:s.rows[hi].filter(c=>HDR.test(String(c).trim())).length,n:s.rows.length}}).filter(x=>x.hi>=0).sort((a,b)=>b.hits-a.hits||b.n-a.n)[0];
+  if(!best){toast('No sheet with connection columns (First Name, Last Name, URL, Company, Position, Connected On) was found.');return false}
+  return importRows(best.s.rows,fname+' · '+best.s.name)}
+function readFile(f){
+  if(/\.xlsx$/i.test(f.name)){f.arrayBuffer().then(b=>importXlsx(b,f.name));return}
+  if(/\.xls$/i.test(f.name)){toast('Old .xls format is not supported. In Excel use Save As → .xlsx or .csv.');return}
+  const r=new FileReader();r.onload=()=>importCSV(String(r.result),f.name);r.readAsText(f)}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+restore();build();render();
+</script>
+</body>
+</html>

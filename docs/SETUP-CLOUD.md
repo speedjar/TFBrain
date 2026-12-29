@@ -106,6 +106,12 @@ This replaces everything in the cloud database, so do it once. The local `data` 
 
 Alternative: in the old local copy use **Export JSON**, then in the cloud copy use **Import JSON**.
 
+## Network Radar (LinkedIn analysis)
+`network.html` is deployed with the app at `https://brain.treeficus.com/network.html` and needs no Supabase or Google setup. Open it from the **Network Radar** link in the Brain sidebar. To use it:
+1. LinkedIn > Settings & Privacy > Data privacy > **Get a copy of your data** > tick **Connections** > Request archive.
+2. Unzip the email download and drop the connections file (`.xlsx` or `Connections.csv`) onto the page. If you keep your list in Excel, use a sheet with First Name, Last Name, URL, Company, Position and Connected On columns.
+3. The data stays in your browser. Do not commit the file (`.gitignore` already excludes `Connections*.csv` and LinkedIn zips).
+
 ## Checks after setup
 - In Supabase **Table Editor** you should see 15 tables (`leads`, `clients`, `tasks` and so on) with a lock icon (RLS enabled).
 - **Authentication > Users** shows your Google account after the first sign-in.

@@ -6,7 +6,7 @@ Treeficus Brain is a single-file, offline, local-first web app that works as the
 Offerings served: leadership training, soft-skill training, managerial programs, corporate-readiness programs for college students, coaching and mentoring.
 
 ## Non-functional constraints (apply to every requirement)
-- NFR-1: One deliverable file, `index.html`, with inline CSS and JS, no build step, no CDN or network dependency.
+- NFR-1: One deliverable file per tool (`index.html` for the CRM, `network.html` for Network Radar), with inline CSS and JS, no build step, no CDN. The CRM uses the vendored `vendor/supabase.js` in cloud mode only.
 - NFR-2: Works offline in current Chrome and Edge. Folder saving needs the File System Access API. Other browsers fall back to browser storage.
 - NFR-3: No server, no account. Data never leaves the user's machine.
 - NFR-4: User-entered text is always HTML-escaped when rendered.
@@ -123,6 +123,22 @@ Decisions: Supabase (PostgreSQL, Google sign-in, storage) in the Mumbai region; 
 8. **Backups:** the free Supabase plan has no automatic backups, so the app keeps Export JSON, and a scheduled export plus a keep-alive ping are added.
 9. **Attachments (later phase):** files on proposals, clients, sessions and leads in a private Supabase Storage bucket with an `attachments` table, upload, download and delete, and "save proposal PDF to record".
 10. **Privacy:** client data is held by Supabase in the Mumbai region and is reachable only by the owner's account.
+
+## Requirement 16: Network Radar (LinkedIn connections analysis)
+**User story:** As the owner, I want to upload my LinkedIn connections export and see which people are likely leads for my four offerings, plus useful statistics about the network, so that I can decide whom to approach first.
+Decisions: a separate single file `network.html` served next to `index.html` (same repo, same Pages deploy, `https://brain.treeficus.com/network.html`). Vanilla JS, no dependencies, no network calls. The CSV is processed only in the browser. Linked both ways with `index.html` (sidebar link "Network Radar", and a "Back to Treeficus Brain" link in the page header).
+1. **Input:** the connections file as **.xlsx** (primary) or **.csv**. Columns: (First Name, Last Name, URL, Email Address, Company, Position, Connected On). The .xlsx reader is built in (no library): it supports shared and inline strings and Excel serial dates, and picks the sheet that has the connection columns. Old .xls is not supported. Also accepts Name/URL/Connected On only, semicolon or tab separators, a "Notes:" preamble before the header, UTF-8 BOM. Drag and drop or file picker. Duplicate profile URLs are dropped.
+2. **Offerings scored:** (a) corporate training and leadership development, (b) executive coaching and mentoring, (c) training partnerships and freelance assignments, (d) academic lectures and institutional engagements.
+3. **Scoring model:** per offering a logistic model `p = sigmoid(bias + sum(weight x feature))`, features in 0 to 1: role relevance, authority (C-suite 1.0, VP/Director/Head 0.8, Manager 0.5, Senior 0.3, other 0.18, student 0.02), organisation fit, account density `ln(n)/ln(8)`, warmth (connection age, half-life 2.5 years), reachability (email or URL), with penalties for students, peers (for the buyer offering) and academics (for corporate coaching). Overall score = 0.7 x best fit + 0.3 x noisy-OR of the four fits. Tiers: A >= 60, B >= 40, C >= 20, D below. A confidence value (title 0.55, company 0.25, email 0.10, URL 0.10) marks contacts that need enrichment.
+4. **Explainability:** every contact shows its four fit values and a plain-language "why this score" list. The Method tab shows the formula and current weights and states that the weights are expert priors, not trained.
+5. **Lead finder:** search; filters by offering, tier, function, status, minimum score, needs-enrichment and starred; sort by score, newest, oldest, name, company; contact drawer with inline edit of title, company, status and notes (re-scores immediately), star, LinkedIn link and a suggested opening message per offering with copy.
+6. **Statistics:** KPIs (connections, tier A+B count, title coverage, added in last 12 months and change vs previous year, median connection age, contacts needing enrichment); connections per year; cumulative growth; seniority, function and organisation-type mix; top companies; common title words; company and function diversity (normalised Shannon entropy) and largest-company share; "dormant gems" (3+ years, score 40+) and "fresh and promising" (last 90 days, score 30+).
+7. **Accounts:** companies with two or more connections, with an account score (noisy-OR of contact scores, each capped at 80%), best-fit contact and most senior contact. Selecting a company filters the Lead finder.
+8. **Network map:** packed-bubble view grouped by company, function, seniority, organisation type or year connected; dots coloured by score; click a dot to open the contact.
+9. **Persistence and privacy:** loaded contacts and the user's edits are kept in browser localStorage (`tf_network_v1`) only. "Forget data" removes them. The repo never contains contact data, and `.gitignore` excludes `Connections*.csv` and LinkedIn export zips.
+10. **Export:** CSV of starred or shortlisted contacts (or the current filtered list) with columns matching the Brain lead fields (Name, Organisation, Type, Source = LinkedIn, Email, Interest, Stage = New, plus score, tier and notes) for manual entry into Leads.
+11. **Demo mode:** a built-in set of fictional contacts so the app can be tried without uploading personal data.
+12. **Known data limit:** the 100-person pilot sample had names, URLs and dates only. Without Company and Position the scores are priors and the app says so. The full export has those columns.
 
 ## Out of scope (ideas for later)
 Participant lists and attendance, feedback form templates, automated email or WhatsApp sending, multi-user access, mobile app, invoice PDF layout, payment gateway integration.

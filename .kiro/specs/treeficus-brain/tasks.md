@@ -34,6 +34,18 @@ Status: all items below are implemented in `index.html`. Use this list as a map 
 - [ ] C8. Backup export schedule and keep-alive ping
 - [ ] C9. Attachments: private storage bucket, `attachments` table, upload and download UI, save proposal PDF to record
 
+## Network Radar (Requirement 16)
+- [x] N1. `network.html`: CSV import (robust parser, header detection, column aliases), local persistence, Forget data
+- [x] N2. Scoring model: four logistic fit scores, overall score, tiers, confidence, "why" list, Method tab
+- [x] N3. Overview statistics, Lead finder with filters and contact drawer, Accounts, Network map, shortlist CSV export, demo data
+- [x] N4. Two-way links: sidebar link in `index.html`, back link in `network.html`
+- [x] N5. Deploy config: `pages.yml` and `wrangler.jsonc` copy `network.html`; `.gitignore` excludes LinkedIn exports
+- [x] N6a. Excel (.xlsx) import added: built-in zip and XML reader, sheet auto-selection, Excel date serials. Tested on the pilot workbook (100 rows, 100 dates)`n- [x] N6. Verified in Node with a stubbed DOM: demo data, all five tabs render, CSV with preamble, names-only CSV
+- [ ] N7. Owner action: export the full `Connections.csv` from LinkedIn, load it, and review the top 30 leads against your own judgement
+- [ ] N8. Tune weights after N7 (mark contacts Won or Not relevant, then adjust `W`, or fit the weights from outcomes)
+- [ ] N9. Add "Import leads CSV" to Brain so the shortlist export loads straight into Leads
+- [ ] N10. Optional enrichment helpers: paste-in title and company list, role keywords for other languages
+
 ## Suggested next tasks
 - [ ] 15. Participant list and attendance per session
 - [ ] 16. Feedback form templates and score trends per program
