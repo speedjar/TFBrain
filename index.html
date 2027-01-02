@@ -56,6 +56,7 @@ body.dark .b-red{background:#4a2323;color:#ffb3b3}body.dark .b-amb{background:#4
 .ev{border-radius:4px;padding:1px 4px;margin-top:2px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff}
 .ev.tdone{background:#8aa293;text-decoration:line-through;opacity:.85}.ev.tlate{background:var(--bad);font-weight:600}
 .e-session{background:var(--blue)}.e-task{background:var(--warn)}.e-follow{background:var(--pri)}.e-inv{background:var(--bad)}
+.hamburger{display:none}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:99}
 .mute{color:var(--mute)}.done{text-decoration:line-through;color:var(--mute)}
 .chart{display:flex;gap:14px;align-items:flex-end;height:140px}.chart .c{flex:1;text-align:center;font-size:11px}
@@ -100,13 +101,22 @@ body.dark .rc.ok{background:#1f4a30;color:#b6ecc7}body.dark .rc.bad{background:#
 .chip{display:inline-block;padding:2px 9px;border-radius:12px;margin:2px;cursor:pointer;font-size:12px;border:1px solid var(--line)}
 .fsb{margin-top:14px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.12);font-size:12px;line-height:1.35}.fsb button{width:100%;margin-top:6px;padding:4px}
 .fsb.warn{background:#c9811a}
-@media(max-width:800px){aside{display:none}.form{grid-template-columns:1fr}.top input{width:130px}}
+@media(max-width:800px){
+  aside{position:fixed;left:-240px;top:0;z-index:100;height:100%;transition:left .25s;box-shadow:2px 0 12px rgba(0,0,0,.35)}
+  aside.open{left:0}
+  .nav-overlay{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45)}
+  .nav-overlay.open{display:block}
+  .hamburger{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;padding:0;font-size:20px;flex-shrink:0}
+  .form{grid-template-columns:1fr}
+  .top input{width:130px}
+}
 </style>
 </head>
 <body>
+<div class="nav-overlay" id="navOverlay" onclick="closeSidebar()"></div>
 <aside id="side"></aside>
 <main>
-  <div class="top"><h2 id="title"></h2><input id="gs" placeholder="Search everything..." onkeydown="if(event.key==='Enter')location.hash='search/'+encodeURIComponent(this.value)"><button class="p" onclick="quickAdd()">+ Quick add</button></div>
+  <div class="top"><button class="hamburger" id="hamburger" onclick="openSidebar()" title="Menu" aria-label="Open navigation">☰</button><h2 id="title"></h2><input id="gs" placeholder="Search everything..." onkeydown="if(event.key==='Enter')location.hash='search/'+encodeURIComponent(this.value)"><button class="p" onclick="quickAdd()">+ Quick add</button></div>
   <div id="view"></div>
 </main>
 <div id="modal"></div>
@@ -1080,7 +1090,11 @@ function proposalDoc(r){
   <div class="sig"><div>For ${esc(S.org)}${S.signatory?'<br><b>'+esc(S.signatory)+'</b>':''}</div><div>Accepted by (${esc(forOrg||'Client')})<br>Name, signature &amp; date</div></div>
   </body></html>`;
 }
-window.addEventListener('hashchange',render);
+/* ============ MOBILE NAV ============ */
+function openSidebar(){$('side').classList.add('open');$('navOverlay').classList.add('open')}
+function closeSidebar(){$('side').classList.remove('open');$('navOverlay').classList.remove('open')}
+window.addEventListener('hashchange',()=>{closeSidebar();render()});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('gs').focus()}});
 document.addEventListener('visibilitychange',()=>{if(CLOUD){if(document.visibilityState==='visible')cloudRefresh();return}if(document.visibilityState==='visible')fsCheck();else if(fs.ready)fsFlush()});
 render();checkDue();setInterval(checkDue,30*60*1000);
